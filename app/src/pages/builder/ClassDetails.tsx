@@ -17,7 +17,7 @@ import { ToolProficiencyChoices } from '@/components/builder/ToolProficiencyChoi
 import { ContentReferenceText } from '@/components/ContentReferenceText';
 import { ArrowLeft, Check, Shield, Sword, Wand2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { applyAbilityScoreBonuses, canMixClassEditions, deriveCharacterProficiencies, deriveSkillsHeldElsewhere, evaluateMulticlassPrerequisites, findCharacterClassEntry, getClassProficiencyGrants, getMulticlassSkillSelections, getRulesEditionLabel, resolveCharacterClasses, sortFeaturesByLevel, updateCharacterClassEntry, type SelectedClassWithLevel } from '@/lib/builderRules';
+import { applyAbilityScoreBonuses, canMixClassEditions, deriveCharacterProficiencies, deriveSkillsHeldElsewhere, evaluateMulticlassPrerequisites, findCharacterClassEntry, getClassProficiencyGrants, getMulticlassSkillSelections, getRulesEditionLabel, matchesCharacterClassEntry, removeCharacterClasses, resolveCharacterClasses, sortFeaturesByLevel, updateCharacterClassEntry, type SelectedClassWithLevel } from '@/lib/builderRules';
 import { getDescriptionPreview } from '@/lib/contentPresentation';
 import { getPoolBlockedOptionIds, getSelectedFeatureOptionIds, updateFeatureOptionSelections } from '@/lib/featureOptions';
 import { resolveCharacterExpertise, type ExpertiseSource } from '@/lib/expertise';
@@ -185,7 +185,11 @@ export function ClassDetails() {
 
   const handleSelectClass = () => {
     if (isSelected) {
-      setClassEntry(() => undefined);
+      updateBuilderCharacter(removeCharacterClasses(
+        builderState.character ?? {},
+        (entry) => matchesCharacterClassEntry(entry, cls.id, getRuntimeClassById),
+        getRuntimeClassById
+      ));
       toast.success(`${cls.name} deselected`);
       return;
     }

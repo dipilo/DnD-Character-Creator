@@ -255,6 +255,15 @@ export const spellSchema: z.ZodType<Spell> = z.object({
   duration: z.string().min(1),
   description: z.string().min(1),
   higherLevels: z.string().optional(),
+  effect: z.object({
+    attack: z.enum(['melee', 'ranged']).optional(),
+    saves: z.array(z.enum(['strength', 'dexterity', 'constitution', 'intelligence', 'wisdom', 'charisma'])).optional(),
+    dice: z.string().min(1).optional(),
+    damageTypes: z.array(z.string().min(1)).optional(),
+    healing: z.boolean().optional(),
+    upcastDice: z.string().min(1).optional(),
+    tierDice: z.array(z.string().min(1)).optional()
+  }).optional(),
   ritual: z.boolean(),
   concentration: z.boolean(),
   classes: z.array(z.string().min(1)),

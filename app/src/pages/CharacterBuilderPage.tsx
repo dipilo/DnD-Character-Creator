@@ -11,6 +11,7 @@ import { matchesCharacterClassEntry, removeCharacterClasses } from '@/lib/builde
 import { builderStepIdForPath, builderSteps, outstandingByBuilderStep } from '@/lib/builderSteps';
 import { useAdvancementTasks } from '@/hooks/useAdvancementTasks';
 import { AdvancementTasks } from '@/components/character/AdvancementTasks';
+import { LeftoverChoices } from '@/components/builder/LeftoverChoices';
 import { BuilderDraftBanner } from '@/components/builder/BuilderDraftBanner';
 
 /** A subclass above the current level is parked, and the card says so. */
@@ -317,6 +318,10 @@ export function CharacterBuilderPage() {
           </Card>
         </div>
       )}
+
+      <div className={`${shellClassName} empty:hidden`}>
+        <LeftoverChoices character={builderState.character} onChange={updateBuilderCharacter} />
+      </div>
 
       {advancementTasks.length > 0 ? (
         <div ref={tasksRef} className={shellClassName}>

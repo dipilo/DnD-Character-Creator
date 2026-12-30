@@ -16,7 +16,7 @@ import {
   SelectValue
 } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Search, Sword } from 'lucide-react';
+import { Search, Sword, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { canEquipSelection, getRulesEdition, resolveCharacterEquipment } from '@/lib/builderRules';
 import { dedupeByNamePreferringEdition } from '@/lib/contentSelection';
@@ -24,6 +24,7 @@ import {
   getEquipmentChoiceCount,
   getEquipmentChoiceFamily,
   getStartingWeaponRule,
+  isLeftoverGrant,
   type WeaponCategory,
   type WeaponType
 } from '@/lib/startingEquipment';
@@ -730,6 +731,20 @@ export function EquipmentSelectionPage() {
     });
   }, [backgrounds, builderState.character?.equipment, classes, equipment]);
 
+  const isLeftover = (equipmentId: string) => isLeftoverGrant(equipmentId, {
+    classIds: selectedClasses.map((cls) => cls.id),
+    backgroundId: builderState.character?.backgroundId,
+    resolveClassId: (classId) => resolveClassById(classes, classId)?.id
+  });
+  const leftoverIds = resolvedEquipmentSelections.map((entry) => entry.equipmentId).filter(isLeftover);
+
+  const removeEquipment = (equipmentIds: readonly string[]) => {
+    updateBuilderCharacter({
+      equipment: (builderState.character?.equipment ?? []).filter((entry) => !equipmentIds.includes(entry.equipmentId))
+    });
+    toast.success(equipmentIds.length === 1 ? 'Equipment removed' : `${equipmentIds.length} items removed`);
+  };
+
   const isSelected = (equipmentId: string) => {
     return (builderState.character?.equipment || []).some((entry) => entry.equipmentId === equipmentId);
   };
@@ -994,14 +1009,25 @@ export function EquipmentSelectionPage() {
             Mark armor, shields and weapons as equipped to set armor class and loadout.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-3">
+          {leftoverIds.length > 0 ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-600/50 p-3 text-sm">
+              <p>The marked items came from a class or background you no longer have.</p>
+              <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => removeEquipment(leftoverIds)}>
+                Remove {leftoverIds.length} leftover item{leftoverIds.length === 1 ? '' : 's'}
+              </Button>
+            </div>
+          ) : null}
           {resolvedEquipmentSelections.length > 0 ? (
             <div className="space-y-2">
               {resolvedEquipmentSelections.map((entry) => (
                 <div key={entry.equipmentId} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
                   <div>
                     <div className="font-medium">{entry.name}</div>
-                    <div className="text-xs text-muted-foreground">{entry.sourceLabel}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {entry.sourceLabel}
+                      {isLeftover(entry.equipmentId) ? <span className="text-amber-600 dark:text-amber-400"> · Leftover</span> : null}
+                    </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant={entry.equipped ? 'default' : 'outline'}>
@@ -1017,6 +1043,19 @@ export function EquipmentSelectionPage() {
                         {entry.equipped ? 'Unequip' : 'Equip'}
                       </Button>
                     )}
+                    {/* A current kit's lines are granted, and this page would add them straight back. */}
+                    {!entry.equipmentId.includes('::') || isLeftover(entry.equipmentId) ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="h-11 w-11"
+                        aria-label={`Remove ${entry.name}`}
+                        onClick={() => removeEquipment([entry.equipmentId])}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    ) : null}
                   </div>
                 </div>
               ))}

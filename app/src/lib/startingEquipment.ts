@@ -112,3 +112,19 @@ export function isEquipmentChoiceOption(optionName?: string): boolean {
 export function getEquipmentChoiceCount(optionName: string): number {
   return (getStartingWeaponRule(optionName) ?? getEquipmentChoiceFamily(optionName))?.count ?? 1;
 }
+
+/** A kit line from a class or background the character no longer has. */
+export function isLeftoverGrant(
+  equipmentId: string,
+  { classIds, backgroundId, resolveClassId }: {
+    classIds: readonly string[];
+    backgroundId?: string;
+    /** Stored class ids go stale, so they're compared resolved. */
+    resolveClassId: (classId: string) => string | undefined;
+  }
+): boolean {
+  const [scope, owner, ...rest] = equipmentId.split('::');
+  if (rest.length === 0) return false;
+  if (scope === 'background') return owner !== backgroundId;
+  return !classIds.includes(resolveClassId(scope) ?? scope);
+}

@@ -7,7 +7,13 @@ const ABILITY_NAMES: Record<string, keyof AbilityScores> = {
   constitution: 'constitution',
   intelligence: 'intelligence',
   wisdom: 'wisdom',
-  charisma: 'charisma'
+  charisma: 'charisma',
+  str: 'strength',
+  dex: 'dexterity',
+  con: 'constitution',
+  int: 'intelligence',
+  wis: 'wisdom',
+  cha: 'charisma'
 };
 
 export const DAMAGE_TYPES = [
@@ -44,10 +50,24 @@ const titleCase = (value: string) => value.charAt(0).toUpperCase() + value.slice
 const SPELL_ATTACK_PATTERN = /\b(melee|ranged)\s+spell\s+attack\b/gi;
 const BARE_SPELL_ATTACK_PATTERN = /\bspell\s+attack\s+roll\b|\bmake\s+a\s+spell\s+attack\b/i;
 const SAVING_THROW_PATTERN =
-  /\b(strength|dexterity|constitution|intelligence|wisdom|charisma)\s+saving\s+throw\b/gi;
+  /\b(strength|dexterity|constitution|intelligence|wisdom|charisma|str|dex|con|int|wis|cha)\s+sav(?:ing\s+throw|e)\b/gi;
+
+const saveFacet = (ability: keyof AbilityScores): SpellAttackOrSave => ({
+  kind: 'save',
+  label: `${ability.slice(0, 3).toUpperCase()} Save`,
+  ability
+});
 
 /** Or both: Ice Knife makes an attack and then asks for a Dexterity save. */
-export function deriveSpellAttackOrSave(spell: Pick<Spell, 'description'>): SpellAttackOrSave[] {
+export function deriveSpellAttackOrSave(spell: Pick<Spell, 'description' | 'effect'>): SpellAttackOrSave[] {
+  const { attack, saves } = spell.effect ?? {};
+  if (attack || saves?.length) {
+    return [
+      ...(attack ? [{ kind: 'attack' as const, label: titleCase(attack), reach: attack }] : []),
+      ...(saves ?? []).map(saveFacet)
+    ];
+  }
+
   const text = spell.description ?? '';
   const facets: SpellAttackOrSave[] = [];
   const seen = new Set<string>();
@@ -67,7 +87,7 @@ export function deriveSpellAttackOrSave(spell: Pick<Spell, 'description'>): Spel
     const ability = ABILITY_NAMES[match[1].toLowerCase()];
     if (!ability || seen.has(ability)) continue;
     seen.add(ability);
-    facets.push({ kind: 'save', label: `${ability.slice(0, 3).toUpperCase()} Save`, ability });
+    facets.push(saveFacet(ability));
   }
 
   return facets;
@@ -100,8 +120,21 @@ const DAMAGE_TYPE_PATTERN =
 
 /** Only where the text says "<type> damage": "a fire burns" is prose. */
 export function deriveSpellDamageOrEffect(
-  spell: Pick<Spell, 'description' | 'higherLevels'>
+  spell: Pick<Spell, 'description' | 'higherLevels' | 'effect'>
 ): SpellDamageOrEffect[] {
+  const { damageTypes, healing } = spell.effect ?? {};
+  if (damageTypes?.length || healing) {
+    return [
+      // Homebrew names types the books don't, so an unknown one keeps its label.
+      ...(damageTypes ?? []).map((name) => ({
+        kind: 'damage' as const,
+        label: titleCase(name),
+        damageType: DAMAGE_TYPES.find((known) => known === name.toLowerCase())
+      })),
+      ...(healing ? [{ kind: 'healing' as const, label: 'Healing' }] : [])
+    ];
+  }
+
   const text = [spell.description ?? '', spell.higherLevels ?? ''].join('\n');
   const effects: SpellDamageOrEffect[] = [];
 
@@ -143,6 +176,9 @@ export interface SpellUpcastStep {
   aboveLevel: number;
 }
 
+/** Where every printed cantrip steps up. */
+export const CANTRIP_TIER_LEVELS = [5, 11, 17] as const;
+
 export interface SpellScaling {
   /** The first dice expression the spell states. */
   base?: string;
@@ -168,7 +204,7 @@ export function trailingLevel(before: string): number | null {
 }
 
 const UPCAST_PATTERN =
-  /increases?\s+by\s+(\d+d\d+)\s+for\s+each\s+(?:spell\s+)?slot\s+level\s+above\s+(\d+)(?:st|nd|rd|th)?/i;
+  /increases?\s+by\s+(\d+d\d+)\s+for\s+(?:each|every)\s+(?:(?:spell\s+)?slot\s+)?level\s+(?:of\s+(?:the\s+)?(?:spell\s+)?slot\s+)?above\s+(\d+)/i;
 
 /** Where the damage table starts, so the die the spell is written at can be read before it. */
 function firstTierIndex(description: string): number {
@@ -182,7 +218,19 @@ const firstDice = (text: string) => {
 };
 
 /** Read from the spell's sentences, so a pack's spell scales for free. */
-export function deriveSpellScaling(spell: Pick<Spell, 'description' | 'higherLevels'>): SpellScaling {
+export function deriveSpellScaling(
+  spell: Pick<Spell, 'description' | 'higherLevels'> & Partial<Pick<Spell, 'effect' | 'level'>>
+): SpellScaling {
+  const { dice, tierDice, upcastDice } = spell.effect ?? {};
+  if (dice) {
+    return {
+      base: normalizeDice(dice),
+      tiers: (tierDice ?? []).slice(0, CANTRIP_TIER_LEVELS.length)
+        .map((step, index) => ({ level: CANTRIP_TIER_LEVELS[index], dice: normalizeDice(step) })),
+      upcast: upcastDice ? { dice: normalizeDice(upcastDice), aboveLevel: spell.level ?? 1 } : undefined
+    };
+  }
+
   const description = spell.description ?? '';
   const tiers: SpellDamageTier[] = [];
 
@@ -227,7 +275,7 @@ export interface SpellDiceContext {
 
 /** Both the cantrip table and the upcast line apply; what is not in dice stays in the text. */
 export function deriveSpellDice(
-  spell: Pick<Spell, 'description' | 'higherLevels' | 'level'>,
+  spell: Pick<Spell, 'description' | 'higherLevels' | 'level' | 'effect'>,
   context: SpellDiceContext = {}
 ): string | undefined {
   const scaling = deriveSpellScaling(spell);
@@ -242,5 +290,10 @@ export function deriveSpellDice(
   const slotLevel = context.slotLevel;
   if (!upcast || !slotLevel || slotLevel <= upcast.aboveLevel) return scaling.base;
 
-  return addDice(scaling.base, upcast.dice, slotLevel - upcast.aboveLevel) ?? scaling.base;
+  const steps = slotLevel - upcast.aboveLevel;
+  const added = addDice(scaling.base, upcast.dice, steps);
+  if (added) return added;
+  // Stated dice belong together; two dice read from prose may not.
+  const step = DICE_SHAPE.exec(upcast.dice);
+  return spell.effect?.dice && step ? `${scaling.base}+${Number(step[1]) * steps}d${step[2]}` : scaling.base;
 }

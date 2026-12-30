@@ -18,12 +18,14 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Search, Wand2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { applyAbilityScoreBonuses, getSelectedClassEdition, getSpellcastingRulesSummary, resolveCharacterClasses, type SelectedClassWithLevel } from '@/lib/builderRules';
-import { dedupeByNamePreferringEdition } from '@/lib/contentSelection';
+import { dedupeByNamePreferringEdition, getPrintingKey } from '@/lib/contentSelection';
 import { countedSpellPicks, isGrantedSpell, resolveSubclassSpellEntries } from '@/lib/featGrants';
+import { SelectedSpellsCard } from '@/components/spells/SelectedSpellsCard';
 import { SubclassSpellOptions } from '@/components/spells/SubclassSpellOptions';
-import { getActiveExpandedClasses, getActiveExpandedSpells, getActiveSubclassSpellChoices, getPendingSubclassSpellLists } from '@/lib/subclassSpells';
+import { getActiveExpandedClasses, getActiveSubclassSpellChoices, getPendingSubclassSpellLists } from '@/lib/subclassSpells';
+import { buildSpellAccess, describeUnavailablePick, isOnSpellLists, normalizeSpellName as normalizeName } from '@/lib/spellAccess';
 import { getSpellcastingSource } from '@/lib/spellSlots';
-import type { AbilityScores } from '@/types/dnd';
+import type { AbilityScores, Spell } from '@/types/dnd';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Link } from 'react-router-dom';
 import { SpellDetail } from '@/components/spells/SpellDetail';
@@ -33,7 +35,6 @@ import { ChevronDown, ExternalLink } from 'lucide-react';
 type SpellSortMode = 'level-asc' | 'level-desc' | 'name' | 'source';
 
 const formatSpellLevel = (level: number) => (level === 0 ? 'Cantrip' : `Level ${level}`);
-const normalizeName = (value: string) => value.toLowerCase().replaceAll(/[^a-z0-9]+/g, ' ').trim();
 
 export function SpellsSelectionPage() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -65,12 +66,6 @@ export function SpellsSelectionPage() {
     }));
   }, [resolvedClasses]);
   const { subclassSpellOptions, subclassSpellSelections } = builderState.character ?? {};
-  // Spell name to the class whose list the subclass adds it to.
-  const expandedSpells = useMemo(
-    () => new Map(resolvedClasses.flatMap((resolved) => getActiveExpandedSpells(resolved, subclassSpellOptions)
-      .map((name) => [normalizeName(name), normalizeName(resolved.cls.name)]))),
-    [resolvedClasses, subclassSpellOptions]
-  );
   const hasSubclassSpells = resolvedClasses.some((resolved) => getActiveSubclassSpellChoices(resolved, subclassSpellOptions).length > 0)
     || getPendingSubclassSpellLists(resolvedClasses).length > 0;
   const grantedSpells = useMemo(
@@ -112,9 +107,10 @@ export function SpellsSelectionPage() {
     ...spellRules.availableClassNames,
     ...resolvedClasses.flatMap(getActiveExpandedClasses)
   ])].sort((left, right) => left.localeCompare(right)), [resolvedClasses, spellRules.availableClassNames]);
-  const normalizedAvailableClassNames = useMemo(() => {
-    return new Set(availableClassNames.map((entry) => normalizeName(entry)));
-  }, [availableClassNames]);
+  const spellAccess = useMemo(
+    () => buildSpellAccess(resolvedClasses, subclassSpellOptions, spellRules),
+    [resolvedClasses, spellRules, subclassSpellOptions]
+  );
   const schoolOptions = useMemo(() => Array.from(new Set(spells.map((spell) => spell.school))).sort((left, right) => left.localeCompare(right)), [spells]);
 
   const selectedClassEdition = useMemo(() => getSelectedClassEdition(selectedClasses), [selectedClasses]);
@@ -126,9 +122,8 @@ export function SpellsSelectionPage() {
         spell.school.toLowerCase().includes(searchQuery.toLowerCase()) ||
         spell.source.toLowerCase().includes(searchQuery.toLowerCase());
       const matchesSource = sourceMatchesSelection(spell.source, spell.sourceId, selectedSourceIds);
-      const expandedClass = expandedSpells.get(normalizeName(spell.name));
-      const matchesClass = normalizedAvailableClassNames.size > 0
-        && (expandedClass !== undefined || spell.classes.some((entry) => normalizedAvailableClassNames.has(normalizeName(entry))));
+      const expandedClass = spellAccess.expandedSpells.get(normalizeName(spell.name));
+      const matchesClass = isOnSpellLists(spell, spellAccess);
       const matchesUnlockedLevel = spell.level === 0 || spell.level <= spellRules.maxSelectableSpellLevel;
       const matchesLevelFilter = levelFilter === 'all' || String(spell.level) === levelFilter;
       const matchesSchool = schoolFilter === 'all' || spell.school === schoolFilter;
@@ -167,17 +162,29 @@ export function SpellsSelectionPage() {
     });
 
     return nextSpells;
-  }, [classFilter, concentrationOnly, expandedSpells, levelFilter, normalizedAvailableClassNames, ritualOnly, schoolFilter, searchQuery, selectedClassEdition, selectedSourceIds, sortBy, spellRules.maxSelectableSpellLevel, spells]);
+  }, [classFilter, concentrationOnly, levelFilter, ritualOnly, schoolFilter, searchQuery, selectedClassEdition, selectedSourceIds, sortBy, spellAccess, spellRules.maxSelectableSpellLevel, spells]);
 
-  const isSelected = (spellId: string) => {
-    return (builderState.character?.spells || []).some((spell) => spell.spellId === spellId);
+  const picks = useMemo(() => (builderState.character?.spells ?? []).map(({ spellId }) => {
+    const spell = spellMap.get(spellId);
+    return {
+      id: spellId,
+      spell,
+      problem: spell && isGrantedSpell(grantedSpells, spell.name) ? 'Granted by your subclass' : describeUnavailablePick(spell, spellAccess)
+    };
+  }), [builderState.character?.spells, grantedSpells, spellAccess, spellMap]);
+
+  // By printing key: a class switch can change which edition's card is shown for the same pick.
+  const pickedIdsFor = (spell: Spell) => picks
+    .filter((pick) => pick.id === spell.id || (pick.spell && getPrintingKey(pick.spell) === getPrintingKey(spell)))
+    .map((pick) => pick.id);
+  const isSelected = (spell: Spell) => pickedIdsFor(spell).length > 0;
+
+  const removeSpells = (spellIds: readonly string[]) => {
+    updateBuilderCharacter({ spells: (builderState.character?.spells ?? []).filter((entry) => !spellIds.includes(entry.spellId)) });
+    toast.success(spellIds.length === 1 ? 'Spell removed' : `${spellIds.length} spells removed`);
   };
 
-  const getUnavailableReason = (spellId: string) => {
-    const spell = spellMap.get(spellId);
-    if (!spell) {
-      return 'Spell data is unavailable.';
-    }
+  const getUnavailableReason = (spell: Spell) => {
     if (isGrantedSpell(grantedSpells, spell.name)) {
       return 'Your subclass already grants this spell.';
     }
@@ -190,31 +197,29 @@ export function SpellsSelectionPage() {
     if (spell.level === 0 && spellRules.cantripLimit <= 0) {
       return 'You do not currently have any cantrip selections available.';
     }
-    if (spell.level === 0 && !isSelected(spell.id) && spellRules.selectedCantrips >= spellRules.cantripLimit) {
+    if (spell.level === 0 && !isSelected(spell) && spellRules.selectedCantrips >= spellRules.cantripLimit) {
       return 'You have already selected the maximum number of cantrips for your current class levels.';
     }
-    if (spell.level > 0 && spellRules.leveledSpellLimit !== undefined && !isSelected(spell.id) && spellRules.selectedLeveledSpells >= spellRules.leveledSpellLimit) {
+    if (spell.level > 0 && spellRules.leveledSpellLimit !== undefined && !isSelected(spell) && spellRules.selectedLeveledSpells >= spellRules.leveledSpellLimit) {
       return 'You have already filled your current prepared or known spell selections.';
     }
     return undefined;
   };
 
-  const toggleSpell = (spellId: string) => {
-    const currentSpells = builderState.character?.spells || [];
-    const selected = currentSpells.some((spell) => spell.spellId === spellId);
-    const unavailableReason = getUnavailableReason(spellId);
-
-    if (!selected && unavailableReason) {
-      toast.error(unavailableReason);
+  const toggleSpell = (spell: Spell) => {
+    const pickedIds = pickedIdsFor(spell);
+    if (pickedIds.length > 0) {
+      removeSpells(pickedIds);
       return;
     }
 
-    const nextSpells = selected
-      ? currentSpells.filter((spell) => spell.spellId !== spellId)
-      : [...currentSpells, { spellId, prepared: true }];
-
-    updateBuilderCharacter({ spells: nextSpells });
-    toast.success(selected ? 'Spell removed' : 'Spell added');
+    const unavailableReason = getUnavailableReason(spell);
+    if (unavailableReason) {
+      toast.error(unavailableReason);
+      return;
+    }
+    updateBuilderCharacter({ spells: [...(builderState.character?.spells ?? []), { spellId: spell.id, prepared: true }] });
+    toast.success('Spell added');
   };
 
   return (
@@ -313,6 +318,8 @@ export function SpellsSelectionPage() {
         </Card>
       ) : null}
 
+      <SelectedSpellsCard picks={picks} onRemove={removeSpells} />
+
       <div className="relative">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
@@ -388,8 +395,8 @@ export function SpellsSelectionPage() {
       <ScrollArea className="h-[32rem] rounded-lg border">
         <div className="grid gap-4 p-4 md:grid-cols-2 xl:grid-cols-3">
           {filteredSpells.map((spell) => {
-            const selected = isSelected(spell.id);
-            const unavailableReason = selected ? undefined : getUnavailableReason(spell.id);
+            const selected = isSelected(spell);
+            const unavailableReason = selected ? undefined : getUnavailableReason(spell);
             let actionLabel = 'Add Spell';
             if (selected) {
               actionLabel = 'Selected';
@@ -410,7 +417,7 @@ export function SpellsSelectionPage() {
                       </div>
                       <div>
                         <CardTitle className="text-base">{spell.name}</CardTitle>
-                        <CardDescription className="text-xs">{formatSpellSubtitle(spell)}</CardDescription>
+                        <CardDescription className="text-xs">{formatSpellSubtitle(spell)}{spell.sourceId === 'homebrew' ? ' · Homebrew' : ''}</CardDescription>
                       </div>
                     </div>
                     {selected && <Badge>Selected</Badge>}
@@ -445,7 +452,7 @@ export function SpellsSelectionPage() {
                     variant={selected ? 'default' : 'outline'}
                     size="sm"
                     className="min-h-11 w-full"
-                    onClick={() => toggleSpell(spell.id)}
+                    onClick={() => toggleSpell(spell)}
                   >
                     {actionLabel}
                   </Button>

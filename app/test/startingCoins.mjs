@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 const { splitStartingCoins, settleStartingCoins, creditStartingCoins, withoutCoinLines } = await import('@/lib/startingCoins');
+const { isLeftoverGrant } = await import('@/lib/startingEquipment');
 const { resolveCharacterEquipment } = await import('@/lib/builderRules');
 
 test('the printed shapes of a money line all read as coins', () => {
@@ -10,6 +11,15 @@ test('the printed shapes of a money line all read as coins', () => {
   assert.deepEqual(splitStartingCoins('Option B (110 GP)'), { label: '', coins: { gp: 110 } });
   assert.deepEqual(splitStartingCoins('A belt pouch containing 15 gp'), { label: 'A belt pouch', coins: { gp: 15 } });
   assert.deepEqual(splitStartingCoins("Oil, Traveler's Clothes, 16 gp"), { label: "Oil, Traveler's Clothes", coins: { gp: 16 } });
+});
+
+test('a kit line is leftover once its class or background is gone', () => {
+  const held = { classIds: ['sorcerer'], backgroundId: 'sage', resolveClassId: (id) => (id === 'old-sorcerer' ? 'sorcerer' : id) };
+  assert.equal(isLeftoverGrant('bard::0::leather-armor', held), true);
+  assert.equal(isLeftoverGrant('background::acolyte::0::robe', held), true);
+  for (const id of ['old-sorcerer::0::dagger', 'sorcerer::0::dagger', 'background::sage::0::quill', 'phb-2024-lute']) {
+    assert.equal(isLeftoverGrant(id, held), false, id);
+  }
 });
 
 test('a price and a prop are not money', () => {

@@ -291,6 +291,19 @@ export interface Background {
   sourceId?: string;
 }
 
+/** Stated by the author, so it wins over what the description reads as. */
+export interface SpellEffect {
+  attack?: 'melee' | 'ranged';
+  saves?: Array<keyof AbilityScores>;
+  dice?: string;
+  damageTypes?: string[];
+  healing?: boolean;
+  /** Added per slot level above the spell's own. */
+  upcastDice?: string;
+  /** A cantrip's whole roll at 5th, 11th and 17th level. */
+  tierDice?: string[];
+}
+
 export interface Spell {
   id: string;
   name: string;
@@ -302,6 +315,7 @@ export interface Spell {
   duration: string;
   description: string;
   higherLevels?: string;
+  effect?: SpellEffect;
   ritual: boolean;
   concentration: boolean;
   classes: string[];

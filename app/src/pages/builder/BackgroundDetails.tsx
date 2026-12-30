@@ -1,4 +1,5 @@
 import { useParams, useNavigate } from 'react-router-dom';
+import { changeBackground } from '@/lib/leftoverChoices';
 import { useCharacterStore } from '@/store/characterStore';
 import { getRuntimeLanguageNames, useContentLibrary } from '@/data';
 import { Button } from '@/components/ui/button';
@@ -161,11 +162,12 @@ export function BackgroundDetails() {
 
   const handleSelectBackground = () => {
     if (isSelected) {
-      updateBuilderCharacter({ backgroundId: undefined, backgroundLanguageSelections: [], backgroundSkillSelections: [] });
+      updateBuilderCharacter(changeBackground(builderState.character ?? {}, background, undefined, feats));
       toast.success(`${background.name} deselected`);
       return;
     }
-    updateBuilderCharacter({ backgroundId: background.id, backgroundLanguageSelections: [], backgroundSkillSelections: [] });
+    const previous = backgrounds.find((entry) => entry.id === builderState.character?.backgroundId);
+    updateBuilderCharacter(changeBackground(builderState.character ?? {}, previous, background.id, feats));
     toast.success(`${background.name} selected`);
   };
 

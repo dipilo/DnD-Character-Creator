@@ -6,7 +6,6 @@ import {
   featSchema,
   monsterSchema,
   speciesSchema,
-  spellSchema,
   subclassSchema
 } from '@/lib/canonicalContent';
 import { useContentLibrary } from '@/data/runtimeContent';
@@ -22,7 +21,6 @@ import type {
   MonsterAction,
   MonsterTrait,
   Species,
-  Spell,
   Subclass
 } from '@/types/dnd';
 import { Badge } from '@/components/ui/badge';
@@ -39,6 +37,8 @@ import {
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
+import { SpellFields } from '@/components/homebrew/SpellFields';
+import { createEmptySpellDraft, createSpellDraft, slugify, spellDraftToEntry, splitCsv } from '@/lib/homebrewSpell';
 import { useHomebrewSuggestions } from '@/lib/homebrewSuggestions';
 import { toast } from 'sonner';
 import { Check, Plus, Trash2 } from 'lucide-react';
@@ -61,7 +61,6 @@ const isAbilityKey = (value: string): value is keyof AbilityScores => {
 const weaponCategoryOptions: Array<NonNullable<Equipment['weaponCategory']>> = ['simple', 'martial'];
 const weaponTypeOptions: Array<NonNullable<Equipment['weaponType']>> = ['melee', 'ranged'];
 const armorCategoryOptions: Array<NonNullable<Equipment['armorCategory']>> = ['light', 'medium', 'heavy', 'shield'];
-const spellComponentOptions = ['V', 'S', 'M'];
 
 // Maps a real equipment item's type onto the narrower EquipmentOption type
 // union used by background/class starting-equipment fields.
@@ -89,22 +88,6 @@ type BackgroundDraft = {
   ideals: string;
   bonds: string;
   flaws: string;
-};
-
-type SpellDraft = {
-  id: string;
-  name: string;
-  level: string;
-  school: string;
-  castingTime: string;
-  range: string;
-  components: string;
-  duration: string;
-  description: string;
-  higherLevels: string;
-  classes: string;
-  ritual: boolean;
-  concentration: boolean;
 };
 
 type FeatDraft = {
@@ -208,32 +191,6 @@ type MonsterDraft = {
   actions: string;
 };
 
-const splitCsv = (value: string) => {
-  return value
-    .split(',')
-    .map((entry) => entry.trim())
-    .filter(Boolean);
-};
-
-/** A comma inside the material's parenthetical is part of it, not a separator. */
-const splitComponents = (value: string) => {
-  const entries: string[] = [];
-  let depth = 0;
-  let current = '';
-  for (const character of value) {
-    if (character === '(') depth += 1;
-    if (character === ')') depth = Math.max(0, depth - 1);
-    if (character === ',' && depth === 0) {
-      entries.push(current);
-      current = '';
-      continue;
-    }
-    current += character;
-  }
-  entries.push(current);
-  return entries.map((entry) => entry.trim()).filter(Boolean);
-};
-
 const splitLines = (value: string) => {
   return value
     .split(/\r?\n/)
@@ -241,15 +198,11 @@ const splitLines = (value: string) => {
     .filter(Boolean);
 };
 
-const slugify = (value: string) => {
-  return value
-    .toLowerCase()
-    .replaceAll(/[^a-z0-9]+/g, '-')
-    .replaceAll(/^-+|-+$/g, '');
-};
-
-const getValidationError = (message: string, issues?: Array<{ message?: string }>) => {
-  return issues?.[0]?.message ?? message;
+const getValidationError = (message: string, issues?: ReadonlyArray<{ message?: string; path?: readonly PropertyKey[] }>) => {
+  const [issue] = issues ?? [];
+  if (!issue?.message) return message;
+  const field = String(issue.path?.[0] ?? '').replaceAll(/([A-Z])/g, ' $1').toLowerCase();
+  return field ? `Check the ${field}: ${issue.message}` : issue.message;
 };
 
 const parseFeatureLines = (value: string, sourceLabel: string, prefix: string): Feature[] => {
@@ -488,68 +441,6 @@ const backgroundDraftToEntry = (draft: BackgroundDraft): Background => {
   const result = backgroundSchema.safeParse(candidate);
   if (!result.success) {
     throw new Error(getValidationError('Background validation failed.', result.error.issues));
-  }
-
-  return result.data;
-};
-
-const createEmptySpellDraft = (): SpellDraft => ({
-  id: '',
-  name: '',
-  level: '0',
-  school: '',
-  castingTime: '',
-  range: '',
-  components: '',
-  duration: '',
-  description: '',
-  higherLevels: '',
-  classes: '',
-  ritual: false,
-  concentration: false
-});
-
-const createSpellDraft = (entry?: Spell): SpellDraft => {
-  if (!entry) return createEmptySpellDraft();
-  return {
-    id: entry.id,
-    name: entry.name,
-    level: String(entry.level),
-    school: entry.school,
-    castingTime: entry.castingTime,
-    range: entry.range,
-    components: entry.components.join(', '),
-    duration: entry.duration,
-    description: entry.description,
-    higherLevels: entry.higherLevels ?? '',
-    classes: entry.classes.join(', '),
-    ritual: entry.ritual,
-    concentration: entry.concentration
-  };
-};
-
-const spellDraftToEntry = (draft: SpellDraft): Spell => {
-  const candidate: Spell = {
-    id: draft.id.trim() || slugify(draft.name),
-    name: draft.name.trim(),
-    level: Number(draft.level),
-    school: draft.school.trim(),
-    castingTime: draft.castingTime.trim(),
-    range: draft.range.trim(),
-    components: splitComponents(draft.components),
-    duration: draft.duration.trim(),
-    description: draft.description.trim(),
-    higherLevels: draft.higherLevels.trim() || undefined,
-    ritual: draft.ritual,
-    concentration: draft.concentration,
-    classes: splitCsv(draft.classes),
-    source: 'Homebrew',
-    sourceId: 'homebrew'
-  };
-
-  const result = spellSchema.safeParse(candidate);
-  if (!result.success) {
-    throw new Error(getValidationError('Spell validation failed.', result.error.issues));
   }
 
   return result.data;
@@ -1040,6 +931,9 @@ function EditorPanel<T extends { id: string; name: string }, D>({
   const handleSave = () => {
     try {
       const entry = saveDraft(draft);
+      if (!selectedId && entries.some(({ id }) => id === entry.id)) {
+        throw new Error(`You already have a homebrew entry called ${entry.name}. Open it from the list to edit it.`);
+      }
       onSave(entry);
       setSelectedId(entry.id);
       setDraft(createDraft(entry));
@@ -1471,73 +1365,14 @@ export function HomebrewWorkbench() {
       <TabsContent value="spells">
         <EditorPanel
           title="Spells"
-          description="Spell entries can be created now and are ready for future builder lookups and pack exports."
+          description="Saved spells appear in the builder and on the character sheet."
           entries={homebrewLibrary.spells}
           createEmptyDraft={createEmptySpellDraft}
           createDraft={createSpellDraft}
           saveDraft={spellDraftToEntry}
           onSave={(entry) => upsertHomebrewEntry('spells', entry)}
           onDelete={(id) => removeHomebrewEntry('spells', id)}
-          renderFields={(draft, setDraft) => (
-            <>
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="space-y-2">
-                  <FieldHeading>Name</FieldHeading>
-                  <Input value={draft.name} onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))} />
-                </div>
-                <div className="space-y-2">
-                  <FieldHeading>ID</FieldHeading>
-                  <Input value={draft.id} onChange={(event) => setDraft((current) => ({ ...current, id: event.target.value }))} placeholder="Auto-generated from name if empty" />
-                </div>
-              </div>
-              <div className="grid gap-4 md:grid-cols-3">
-                <div className="space-y-2">
-                  <FieldHeading>Level</FieldHeading>
-                  <Input type="number" min="0" value={draft.level} onChange={(event) => setDraft((current) => ({ ...current, level: event.target.value }))} />
-                </div>
-                <div className="space-y-2">
-                  <FieldHeading>School</FieldHeading>
-                  <ComboboxInput value={draft.school} onChange={(value) => setDraft((current) => ({ ...current, school: value }))} suggestions={suggestions.spellSchools} multiValue={false} />
-                </div>
-                <div className="space-y-2">
-                  <FieldHeading>Range</FieldHeading>
-                  <ComboboxInput value={draft.range} onChange={(value) => setDraft((current) => ({ ...current, range: value }))} suggestions={suggestions.spellRanges} multiValue={false} />
-                </div>
-              </div>
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="space-y-2">
-                  <FieldHeading>Casting Time</FieldHeading>
-                  <ComboboxInput value={draft.castingTime} onChange={(value) => setDraft((current) => ({ ...current, castingTime: value }))} suggestions={suggestions.castingTimes} multiValue={false} />
-                </div>
-                <div className="space-y-2">
-                  <FieldHeading>Duration</FieldHeading>
-                  <ComboboxInput value={draft.duration} onChange={(value) => setDraft((current) => ({ ...current, duration: value }))} suggestions={suggestions.spellDurations} multiValue={false} />
-                </div>
-              </div>
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="space-y-2">
-                  <FieldHeading>Components</FieldHeading>
-                  <ComboboxInput value={draft.components} onChange={(value) => setDraft((current) => ({ ...current, components: value }))} suggestions={spellComponentOptions} placeholder="V, S, M (a phoenix heart, which the spell consumes)" />
-                </div>
-                <div className="space-y-2">
-                  <FieldHeading>Classes</FieldHeading>
-                  <ComboboxInput value={draft.classes} onChange={(value) => setDraft((current) => ({ ...current, classes: value }))} suggestions={suggestions.classNames} placeholder="Wizard, Bard" />
-                </div>
-              </div>
-              <div className="grid gap-4 md:grid-cols-2">
-                <DraftCheckbox checked={draft.ritual} onCheckedChange={(next) => setDraft((current) => ({ ...current, ritual: next }))} label="Ritual" />
-                <DraftCheckbox checked={draft.concentration} onCheckedChange={(next) => setDraft((current) => ({ ...current, concentration: next }))} label="Concentration" />
-              </div>
-              <div className="space-y-2">
-                <FieldHeading>Description</FieldHeading>
-                <Textarea value={draft.description} onChange={(event) => setDraft((current) => ({ ...current, description: event.target.value }))} />
-              </div>
-              <div className="space-y-2">
-                <FieldHeading>Higher Levels</FieldHeading>
-                <Textarea value={draft.higherLevels} onChange={(event) => setDraft((current) => ({ ...current, higherLevels: event.target.value }))} />
-              </div>
-            </>
-          )}
+          renderFields={(draft, setDraft) => <SpellFields draft={draft} setDraft={setDraft} suggestions={suggestions} />}
         />
       </TabsContent>
 

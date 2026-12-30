@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCharacterStore } from '@/store/characterStore';
+import { changeBackground } from '@/lib/leftoverChoices';
 import { useContentLibrary } from '@/data';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -19,7 +20,7 @@ export function BackgroundSelection() {
   const [searchQuery, setSearchQuery] = useState('');
   const { builderState, updateBuilderCharacter, updateBuilderState } = useCharacterStore();
   const selectedSourceIds = builderState.selectedSourceIds ?? EMPTY_SOURCE_IDS;
-  const { backgrounds } = useContentLibrary();
+  const { backgrounds, feats } = useContentLibrary();
   const navigate = useNavigate();
 
   const filteredBackgrounds = useMemo(() => {
@@ -48,7 +49,12 @@ export function BackgroundSelection() {
     }
 
     const selected = getCanonicalContentKey(candidateBackground) === selectedBackgroundKey;
-    updateBuilderCharacter({ backgroundId: selected && allowDeselect ? undefined : backgroundId });
+    updateBuilderCharacter(changeBackground(
+      builderState.character ?? {},
+      selectedBackground,
+      selected && allowDeselect ? undefined : backgroundId,
+      feats
+    ));
     toast.success(selected && allowDeselect ? 'Background deselected' : 'Background selected');
   };
 

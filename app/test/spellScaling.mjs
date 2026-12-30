@@ -1,35 +1,9 @@
 // A cantrip whose table stops being read prints its 1st-level die, silently.
 // Run with `npm run test:spell-scaling`.
-import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
-const source = fs.readFileSync(new URL('../src/lib/spellFacets.ts', import.meta.url), 'utf8');
-const js = source
-  .slice(source.indexOf('// Shillelagh'))
-  .replaceAll(/^export /gm, '')
-  .replaceAll(/^interface [\s\S]*?^}$/gm, '')
-  .replace(/const normalizeDice = \(dice: string\) =>/, 'const normalizeDice = (dice) =>')
-  .replace(/const isDigit = \(value: string, index: number\) =>/, 'const isDigit = (value, index) =>')
-  .replace(/function trailingLevel\(before: string\): number \| null \{/, 'function trailingLevel(before) {')
-  .replace(/function firstTierIndex\(description: string\): number \{/, 'function firstTierIndex(description) {')
-  .replace(/const firstDice = \(text: string\) => \{/, 'const firstDice = (text) => {')
-  .replace(
-    /function deriveSpellScaling\(spell: Pick<Spell, 'description' \| 'higherLevels'>\): SpellScaling \{/,
-    'function deriveSpellScaling(spell) {'
-  )
-  .replace(
-    /function addDice\(base: string, step: string, times: number\): string \| undefined \{/,
-    'function addDice(base, step, times) {'
-  )
-  .replace(
-    /function deriveSpellDice\(\s*spell: Pick<Spell, 'description' \| 'higherLevels' \| 'level'>,\s*context: SpellDiceContext = \{\}\s*\): string \| undefined \{/,
-    'function deriveSpellDice(spell, context = {}) {'
-  )
-  .replaceAll(/const tiers: SpellDamageTier\[\] = \[\];/g, 'const tiers = [];');
-
-const { deriveSpellScaling, deriveSpellDice } = await import(
-  'data:text/javascript,' + encodeURIComponent(`${js}\nexport { deriveSpellScaling, deriveSpellDice };`)
-);
+const { deriveSpellScaling, deriveSpellDice, deriveSpellAttackOrSave, deriveSpellDamageOrEffect } =
+  await import('../src/lib/spellFacets.ts');
 
 let passed = 0;
 const check = (name, fn) => {
@@ -124,5 +98,30 @@ check('a spell that states no dice at all reports none', () => {
   assert.equal(deriveSpellDice(cantrip('You create a floating, spectral hand.'), { characterLevel: 9 }), undefined);
 });
 
-console.log(`\nspell scaling OK: ${passed}/9 checks passed`);
-if (passed !== 9) process.exit(1);
+check('homebrew upcast wordings are read', () => {
+  for (const wording of ['every level of spell slot above 2nd', 'each level above 2nd', 'each spell slot level above 2nd']) {
+    const spell = levelled(2, 'It takes 3d12 lightning damage.', `The damage increases by 1d12 for ${wording}.`);
+    assert.equal(deriveSpellDice(spell, { slotLevel: 4 }), '5d12');
+  }
+});
+
+check('a short save name is a save', () => {
+  const facets = deriveSpellAttackOrSave({ description: 'The target makes a DEX save or a Con saving throw.' });
+  assert.deepEqual(facets.map((facet) => facet.label), ['DEX Save', 'CON Save']);
+});
+
+check('stated effects win over the description', () => {
+  const spell = {
+    ...levelled(2, 'It hurls 9d9 fire damage. Make a melee spell attack.'),
+    effect: { saves: ['wisdom'], dice: '2d6+3', damageTypes: ['sonic'], upcastDice: '1d6' }
+  };
+  assert.deepEqual(deriveSpellAttackOrSave(spell).map((facet) => facet.label), ['WIS Save']);
+  assert.deepEqual(deriveSpellDamageOrEffect(spell).map((effect) => effect.label), ['Sonic']);
+  assert.equal(deriveSpellDice(spell, { slotLevel: 4 }), '2d6+3+2d6');
+  const stepped = { ...cantrip('Zap.'), effect: { dice: 'd4', tierDice: ['2d4', '3d4', '4d4'] } };
+  assert.equal(deriveSpellDice(stepped, { characterLevel: 1 }), '1d4');
+  assert.equal(deriveSpellDice(stepped, { characterLevel: 12 }), '3d4');
+});
+
+console.log(`\nspell scaling OK: ${passed}/12 checks passed`);
+if (passed !== 12) process.exit(1);

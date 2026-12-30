@@ -55,7 +55,7 @@ const rollButtonClass =
 
 /** The parenthetical is four wrapped lines in Notes; it lives in the statblock. */
 const componentLetters = (spell: Spell) =>
-  spell.components.map((component) => component.split(' ')[0]).join('/');
+  spell.components.map((component) => component.split(' ')[0]).filter((letter) => /^[VSM]$/i.test(letter)).join('/');
 
 const spellNotes = (spell: Spell) =>
   [componentLetters(spell), spell.concentration ? 'Concentration' : '', spell.ritual ? 'Ritual' : '']

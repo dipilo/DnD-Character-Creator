@@ -1,7 +1,7 @@
 // Shared by every screen showing a spell; level and school are statblock items, not badges.
 import { ContentReferenceText } from '@/components/ContentReferenceText';
 import { formatSpellLevel } from '@/components/spells/spellFormatting';
-import { deriveSpellAttackOrSave, deriveSpellDamageOrEffect } from '@/lib/spellFacets';
+import { CANTRIP_TIER_LEVELS, deriveSpellAttackOrSave, deriveSpellDamageOrEffect } from '@/lib/spellFacets';
 import type { Spell } from '@/types/dnd';
 
 interface StatProps {
@@ -33,10 +33,19 @@ const castingTimeLine = (spell: Spell) => {
   return spell.ritual ? `${base} (Ritual)` : base;
 };
 
+/** Dice the author stated may appear nowhere in the prose. */
+const scalingLine = ({ effect, level }: Spell) => {
+  if (level === 0) return effect?.tierDice?.slice(0, CANTRIP_TIER_LEVELS.length).map((dice, index) => `${dice} at ${CANTRIP_TIER_LEVELS[index]}th`).join(', ');
+  return effect?.upcastDice ? `+${effect.upcastDice} per slot level above ${level}` : undefined;
+};
+
 export function SpellDetail({ spell }: Readonly<{ spell: Spell }>) {
   const components = spell.components.length > 0 ? spell.components.join(', ') : '—';
   const attackOrSave = deriveSpellAttackOrSave(spell);
-  const damageOrEffect = deriveSpellDamageOrEffect(spell);
+  const damageOrEffect = [spell.effect?.dice, deriveSpellDamageOrEffect(spell).map((effect) => effect.label).join(', ')]
+    .filter(Boolean)
+    .join(' ');
+  const scaling = scalingLine(spell);
 
   return (
     <div className="space-y-4">
@@ -55,8 +64,9 @@ export function SpellDetail({ spell }: Readonly<{ spell: Spell }>) {
         />
         <Stat
           label="Damage/Effect"
-          value={damageOrEffect.length > 0 ? damageOrEffect.map((effect) => effect.label).join(', ') : 'None'}
+          value={damageOrEffect || 'None'}
         />
+        {scaling ? <Stat label="Scaling" value={scaling} /> : null}
       </div>
 
       <div className="space-y-2 text-sm leading-relaxed">
@@ -64,8 +74,8 @@ export function SpellDetail({ spell }: Readonly<{ spell: Spell }>) {
           .split(/\n\s*\n/)
           .map((paragraph) => paragraph.trim())
           .filter(Boolean)
-          .map((paragraph) => (
-            <p key={paragraph.slice(0, 60)}>
+          .map((paragraph, index) => (
+            <p key={`${index}-${paragraph.slice(0, 60)}`}>
               <ContentReferenceText text={paragraph} />
             </p>
           ))}

@@ -57,6 +57,10 @@ export const dedupeCanonicalContent = <T extends NamedContentEntry>(entries: T[]
   return entries.filter((entry) => preferredByKey.get(getCanonicalContentKey(entry))?.id === entry.id);
 };
 
+/** One key per pick, whichever printing; a homebrew rework of a book's entry is its own. */
+export const getPrintingKey = (entry: Pick<NamedContentEntry, 'name' | 'sourceId'>) =>
+  `${entry.sourceId === 'homebrew' ? 'homebrew::' : ''}${normalizeName(entry.name)}`;
+
 // Keeps the printing matching the preferred edition; a unique name always survives.
 export const dedupeByNamePreferringEdition = <T extends NamedContentEntry>(
   entries: T[],
@@ -78,14 +82,14 @@ export const dedupeByNamePreferringEdition = <T extends NamedContentEntry>(
 
   const preferredByName = new Map<string, T>();
   entries.forEach((entry) => {
-    const key = normalizeName(entry.name);
+    const key = getPrintingKey(entry);
     const current = preferredByName.get(key);
     if (!current || getEditionRank(entry) > getEditionRank(current)) {
       preferredByName.set(key, entry);
     }
   });
 
-  return entries.filter((entry) => preferredByName.get(normalizeName(entry.name)) === entry);
+  return entries.filter((entry) => preferredByName.get(getPrintingKey(entry)) === entry);
 };
 
 export const getClassSelectionScore = (entry: Class) => {

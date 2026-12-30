@@ -29,6 +29,8 @@
     "test:availability": "node server/test/availabilityParsing.mjs",
     "test:sheet-intake": "node server/test/sheetIntake.mjs",
     "test:spell-scaling": "node app/test/spellScaling.mjs",
+    "test:leftover-choices": "node --import ./app/test/aliasLoader.mjs --test app/test/leftoverChoices.mjs",
+    "test:homebrew-spells": "node --import ./app/test/aliasLoader.mjs --test app/test/homebrewSpells.mjs",
     "test:conflict": "node app/test/characterConflict.mjs",
     "test:runtime-recovery": "node --test app/test/runtimeRecovery.mjs",
     "test:senses": "node --import ./app/test/aliasLoader.mjs app/test/sheetSenses.mjs",

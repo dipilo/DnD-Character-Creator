@@ -77,6 +77,7 @@ export function useHomebrewSuggestions() {
       proficiencyNames,
       resolveProficiencyType: (name: string): Proficiency['type'] => proficiencyTypeByLowerName.get(name.toLowerCase()) ?? 'skill',
       classNames: collectDistinct(classes.map((entry) => entry.name)),
+      subclassNames: collectDistinct(subclasses.map((entry) => entry.name)),
       classIds: collectDistinct(classes.map((entry) => entry.id)),
       speciesNames: collectDistinct(species.map((entry) => entry.name)),
       equipmentNames: collectDistinct(equipment.map((entry) => entry.name)),
