@@ -3812,6 +3812,19 @@ export const coerceToCanonicalSourcePackage = (input, overrides = {}) => {
   };
 };
 
+const STRING_LIST_FIELDS = {
+  classes: ['armorProficiencies', 'weaponProficiencies', 'toolProficiencies'],
+  backgrounds: ['toolProficiencies'],
+  species: ['languages'],
+  equipment: ['properties'],
+  monsters: ['savingThrows', 'skills', 'damageResistances', 'damageImmunities', 'conditionImmunities', 'senses']
+};
+
+const findNonStringListEntries = (content) => Object.entries(STRING_LIST_FIELDS).flatMap(([bucket, fields]) =>
+  (content?.[bucket] ?? []).flatMap((entry) => fields
+    .filter((field) => Array.isArray(entry[field]) && entry[field].some((value) => typeof value !== 'string'))
+    .map((field) => `${bucket} "${entry.id}": ${field} must hold only strings.`)));
+
 export const validateCanonicalSourcePackage = (candidate) => {
   const errors = [];
   if (!isObject(candidate)) {
@@ -3858,6 +3871,7 @@ export const validateCanonicalSourcePackage = (candidate) => {
     documents: Array.isArray(candidate.documents) ? candidate.documents.filter(isObject) : [],
     notes: Array.isArray(candidate.notes) ? candidate.notes.filter((entry) => typeof entry === 'string') : []
   };
+  errors.push(...findNonStringListEntries(normalized.content));
 
   return {
     valid: errors.length === 0,

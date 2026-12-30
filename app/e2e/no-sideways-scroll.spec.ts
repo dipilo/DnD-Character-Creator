@@ -10,6 +10,7 @@ const ROUTES = [
   ['species step', '/builder/species'],
   ['class step', '/builder/class'],
   ['dice roller', '/dice'],
+  ['homebrew', '/homebrew'],
   ['the sheet', '/character/druid-2024'],
   ['the 2014 sheet', '/character/druid-2014'],
 ] as const;

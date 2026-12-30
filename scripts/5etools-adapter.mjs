@@ -999,7 +999,7 @@ const mapItem = (item, ctx) => {
     weaponType: type === 'R' ? 'ranged' : (item.weaponCategory ? 'melee' : undefined),
     damage: item.dmg1,
     damageType: DAMAGE_TYPE_MAP[item.dmgType] ?? undefined,
-    properties: (item.property ?? []).map((prop) => (typeof prop === 'string' ? prop.split('|')[0] : prop)),
+    properties: (item.property ?? []).map((prop) => (typeof prop === 'string' ? prop : prop.uid).split('|')[0]),
     range: item.range ? { normal: Number(String(item.range).split('/')[0]) || 0, long: Number(String(item.range).split('/')[1]) || undefined } : undefined,
     armorCategory: armorCategoryByType[type],
     ac: item.ac,

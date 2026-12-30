@@ -7,7 +7,7 @@
     "aliases": [],
     "description": "Imported from 5etools data (source XPHB).",
     "origin": "imported-json",
-    "importedAt": "2026-12-30T06:42:38.385Z",
+    "importedAt": "2026-12-30T08:18:02.872Z",
     "parser": "5etools-adapter",
     "visibility": "private"
   },
@@ -24487,10 +24487,7 @@
         "properties": [
           "H",
           "R",
-          {
-            "uid": "2H|XPHB",
-            "note": "unless mounted"
-          }
+          "2H"
         ]
       },
       {

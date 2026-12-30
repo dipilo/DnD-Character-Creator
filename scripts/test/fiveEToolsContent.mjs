@@ -5,6 +5,7 @@
 
 import assert from 'node:assert/strict';
 import { buildCanonicalContentFrom5eTools } from '../5etools-adapter.mjs';
+import { canonicalSchemaVersion, validateCanonicalSourcePackage } from '../canonical-content.mjs';
 
 const checks = [];
 function check(name, run) {
@@ -488,6 +489,21 @@ check("a versatile weapon's two-handed die is the one the source states", () => 
   }).equipment[0];
   assert.equal(sword.damage, '1d8');
   assert.equal(sword.versatileDamage, '1d10');
+});
+
+check('a weapon property the source qualifies with a note is still a plain code', () => {
+  const lance = build({
+    item: [{ name: 'Lance', source: 'FIX', type: 'M', weaponCategory: 'martial', dmg1: '1d10', dmgType: 'P', property: ['H|XPHB', { uid: '2H|XPHB', note: 'unless mounted' }], value: 1000, weight: 6 }]
+  }).equipment[0];
+  assert.deepEqual(lance.properties, ['H', '2H']);
+});
+
+check('a pack with an object in a list of strings is refused', () => {
+  const content = build({ item: [{ name: 'Lance', source: 'FIX', type: 'M', weaponCategory: 'martial', property: ['H'] }] });
+  const pack = { schemaVersion: canonicalSchemaVersion, source: { sourceId: 'fixture', label: 'Fixture Book', category: 'core' }, content };
+  assert.equal(validateCanonicalSourcePackage(pack).valid, true);
+  content.equipment[0].properties = [{ uid: '2H' }];
+  assert.match(validateCanonicalSourcePackage(pack).errors.join(), /properties must hold only strings/);
 });
 
 check('armor carries the Strength the source requires', () => {
