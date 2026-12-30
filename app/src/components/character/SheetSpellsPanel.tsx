@@ -29,6 +29,8 @@ export interface SheetSpellEntry {
   alwaysPrepared?: boolean;
   /** Set when the spell comes from a feat rather than a class, and names the feat. */
   grantedBy?: string;
+  /** Granted into a wizard's spellbook, so preparing it takes one of the player's own picks. */
+  spellbook?: boolean;
 }
 
 interface SheetSpellsPanelProps {
@@ -103,9 +105,11 @@ export function SheetSpellsPanel({
 
   const togglePrepared = (spellId: string) => {
     onChange?.({
-      spells: character.spells.map((entry) =>
-        entry.spellId === spellId ? { ...entry, prepared: !entry.prepared } : entry
-      )
+      spells: chosenIds.has(spellId)
+        ? character.spells.map((entry) =>
+          entry.spellId === spellId ? { ...entry, prepared: !entry.prepared } : entry
+        )
+        : [...character.spells, { spellId, prepared: true }]
     });
   };
 
@@ -129,7 +133,7 @@ export function SheetSpellsPanel({
         canSpend={Boolean(onChange)}
         onCast={(slot) => castSpell(entry, slot)}
       />
-      {onChange && entry.level > 0 && !entry.alwaysPrepared && !entry.grantedBy ? (
+      {onChange && entry.level > 0 && !entry.alwaysPrepared && (!entry.grantedBy || entry.spellbook) ? (
         <Button
           type="button"
           size="sm"

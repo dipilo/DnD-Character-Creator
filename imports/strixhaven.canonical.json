@@ -7,7 +7,7 @@
     "aliases": [],
     "description": "Imported from 5etools data (source SCC).",
     "origin": "imported-json",
-    "importedAt": "2026-11-09T21:44:10.614Z",
+    "importedAt": "2026-12-30T06:42:52.517Z",
     "parser": "5etools-adapter",
     "visibility": "private"
   },
@@ -110,7 +110,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 15 gp",
             "type": "gear"
           }
         ],
@@ -183,7 +183,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 10 gp",
             "type": "gear"
           }
         ],
@@ -250,7 +250,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 15 gp",
             "type": "gear"
           }
         ],
@@ -310,7 +310,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 15 gp",
             "type": "gear"
           }
         ],
@@ -381,7 +381,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 15 gp",
             "type": "gear"
           }
         ],

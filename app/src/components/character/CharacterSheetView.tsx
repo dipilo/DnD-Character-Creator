@@ -40,7 +40,9 @@ import { resolveCharacterRollEffects } from '@/lib/rollEffects';
 import { ABILITY_ORDER, abilityModifier } from '@/lib/sheetMath';
 import { deriveDefences, deriveSenses, deriveUnarmedStrike } from '@/lib/sheetCombat';
 import { deriveEncumbrance } from '@/lib/sheetInventory';
-import { resolveFeatOptionChoicePool, resolveFeatSpellEntries } from '@/lib/featGrants';
+import { creditStartingCoins, withoutCoinLines } from '@/lib/startingCoins';
+import { countedSpellPicks, isGrantedSpell, isSameSpell, resolveFeatOptionChoicePool, resolveFeatSpellEntries, resolveSubclassSpellEntries } from '@/lib/featGrants';
+import { getPendingSubclassSpellLists } from '@/lib/subclassSpells';
 import { applyLongRest, applyShortRest, resolveClassResources } from '@/lib/sheetPlayState';
 import { primaryCastingStat } from '@/lib/spellCasting';
 import { SheetActionsPanel } from '@/components/character/SheetActionsPanel';
@@ -51,6 +53,7 @@ import { SheetIdentityPanel } from '@/components/character/SheetIdentityPanel';
 import { SheetPursePanel } from '@/components/character/SheetPursePanel';
 import { SheetResourcesPanel, type HitDicePool } from '@/components/character/SheetResourcesPanel';
 import { SheetSpellsPanel, type SheetSpellEntry } from '@/components/character/SheetSpellsPanel';
+import { SubclassSpellOptions } from '@/components/spells/SubclassSpellOptions';
 import { SheetFeatureList } from '@/components/character/SheetFeatureList';
 import { SheetLevelControl } from '@/components/character/SheetLevelControl';
 import { AdvancementTasks } from '@/components/character/AdvancementTasks';
@@ -87,14 +90,31 @@ interface CharacterSheetViewProps {
 }
 
 export function CharacterSheetView({
-  character,
+  character: stored,
   actions,
   leading,
   note,
-  onChange,
+  onChange: onPatch,
   onOpenBuilder
 }: Readonly<CharacterSheetViewProps>) {
   const { backgrounds, classes: classCatalogue, equipment, feats, spells: spellCatalogue } = useContentLibrary();
+  const resolvedEquipment = useMemo(() => {
+    return resolveCharacterEquipment({
+      equipment: stored.equipment,
+      getEquipmentById: getRuntimeEquipmentById,
+      findEquipmentByName: (equipmentName) => equipment.find((entry) => normalizeEquipmentName(entry.name) === normalizeEquipmentName(equipmentName)),
+      getClassById: getRuntimeClassById,
+      getBackgroundById: (backgroundId) => backgrounds.find((entry) => entry.id === backgroundId)
+    });
+  }, [stored.equipment, backgrounds, equipment]);
+
+  const character = useMemo(() => creditStartingCoins(stored, resolvedEquipment), [stored, resolvedEquipment]);
+  // The first edit of an older character stores the credit it has been showing.
+  const onChange = useMemo(() => {
+    if (!onPatch || character === stored) return onPatch;
+    const { currency, startingCoins } = character;
+    return (patch: Partial<Character>) => onPatch({ currency, startingCoins, ...patch });
+  }, [character, onPatch, stored]);
   const { railIsColumn, railIsSticky } = useSheetLayout();
   // 4rem of pinned header plus a rem of breathing room.
   const { ref: railRef, fits: railFits } = useFitsViewport(80);
@@ -207,32 +227,33 @@ export function CharacterSheetView({
     return resolveFeatSpellEntries(allFeatData, character.featSpellSelections, spellCatalogue, preferredEdition);
   }, [allFeatData, character.featSpellSelections, preferredEdition, spellCatalogue]);
 
-  const selectedSpells = useMemo<SheetSpellEntry[]>(() => {
-    const held = new Set(classSpells.map((entry) => entry.id));
-    return [
-      ...classSpells,
-      ...featSpells
-        .filter((entry) => !held.has(entry.id))
-        .map((entry) => ({
-          id: entry.id,
-          name: entry.name,
-          level: entry.level,
-          spell: entry.spell,
-          prepared: true,
-          grantedBy: entry.featName
-        }))
-    ];
-  }, [classSpells, featSpells]);
+  const { subclassSpellOptions, subclassSpellSelections } = character;
+  const subclassSpells = useMemo(
+    () => resolveSubclassSpellEntries(resolvedClasses, { subclassSpellOptions, subclassSpellSelections }, spellCatalogue),
+    [resolvedClasses, spellCatalogue, subclassSpellOptions, subclassSpellSelections]
+  );
 
-  const resolvedEquipment = useMemo(() => {
-    return resolveCharacterEquipment({
-      equipment: character.equipment,
-      getEquipmentById: getRuntimeEquipmentById,
-      findEquipmentByName: (equipmentName) => equipment.find((entry) => normalizeEquipmentName(entry.name) === normalizeEquipmentName(equipmentName)),
-      getClassById: getRuntimeClassById,
-      getBackgroundById: (backgroundId) => backgrounds.find((entry) => entry.id === backgroundId)
-    });
-  }, [character.equipment, backgrounds, equipment]);
+  const selectedSpells = useMemo<SheetSpellEntry[]>(() => {
+    // One the player also picked keeps its row, and its Remove button.
+    const picked = classSpells.map((entry) => isGrantedSpell(subclassSpells, entry.name)
+      ? { ...entry, prepared: true, alwaysPrepared: true }
+      : entry);
+    const pickedNames = new Set(picked.map((entry) => entry.name.toLowerCase()));
+    const granted = [
+      ...subclassSpells
+        .filter((entry) => !entry.spellbook || !featSpells.some((feat) => isSameSpell(feat, entry.name)))
+        .map((entry) => ({ ...entry, grantedBy: entry.subclassName })),
+      ...featSpells
+        .filter((entry) => !isGrantedSpell(subclassSpells, entry.name))
+        .map((entry) => ({ ...entry, grantedBy: entry.featName, spellbook: false }))
+    ];
+    return [
+      ...picked,
+      ...granted
+        .filter((entry) => !pickedNames.has(entry.name.toLowerCase()))
+        .map(({ id, name, level, spell, grantedBy, spellbook }) => ({ id, name, level, spell, prepared: !spellbook, grantedBy, spellbook }))
+    ];
+  }, [classSpells, featSpells, subclassSpells]);
 
   const derivedProficiencies = useMemo(() => {
     return deriveCharacterProficiencies({
@@ -457,10 +478,10 @@ export function CharacterSheetView({
         subclass
       })),
       abilityScores: displayedAbilityScores,
-      selectedSpells: character.spells,
+      selectedSpells: countedSpellPicks(character.spells, subclassSpells, getRuntimeSpellById),
       getSpellById: getRuntimeSpellById
     });
-  }, [character.spells, displayedAbilityScores, resolvedClasses]);
+  }, [character.spells, displayedAbilityScores, resolvedClasses, subclassSpells]);
 
   const hitDicePools = useMemo<HitDicePool[]>(() => {
     return resolvedClasses
@@ -543,6 +564,7 @@ export function CharacterSheetView({
   }, [preferredEdition]);
 
   const hasSpellcasting = selectedSpells.length > 0
+    || getPendingSubclassSpellLists(resolvedClasses).length > 0
     || vitals.spellcasting.length > 0
     || spellcastingRules.slotsByLevel.some((count) => count > 0)
     || spellcastingRules.pactSlotsByLevel.some((count) => count > 0);
@@ -694,6 +716,13 @@ export function CharacterSheetView({
           {hasSpellcasting ? (
             <TabsContent value="spells" className="space-y-4">
               <SheetSpellcastingCard vitals={vitals} />
+              <SubclassSpellOptions
+                resolvedClasses={resolvedClasses}
+                character={character}
+                spells={spellCatalogue}
+                pendingOnly
+                onChange={onChange}
+              />
               <SheetSpellsPanel
                 character={character}
                 spells={selectedSpells}
@@ -713,7 +742,7 @@ export function CharacterSheetView({
             <SheetPursePanel character={character} encumbrance={encumbrance} onChange={onChange} />
             <SheetEquipmentPanel
               character={character}
-              selections={resolvedEquipment}
+              selections={withoutCoinLines(resolvedEquipment)}
               catalogue={equipment}
               onChange={onChange}
             />

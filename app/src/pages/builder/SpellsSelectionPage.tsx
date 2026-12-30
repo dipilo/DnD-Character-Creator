@@ -19,6 +19,10 @@ import { Search, Wand2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { applyAbilityScoreBonuses, getSelectedClassEdition, getSpellcastingRulesSummary, resolveCharacterClasses, type SelectedClassWithLevel } from '@/lib/builderRules';
 import { dedupeByNamePreferringEdition } from '@/lib/contentSelection';
+import { countedSpellPicks, isGrantedSpell, resolveSubclassSpellEntries } from '@/lib/featGrants';
+import { SubclassSpellOptions } from '@/components/spells/SubclassSpellOptions';
+import { getActiveExpandedClasses, getActiveExpandedSpells, getActiveSubclassSpellChoices, getPendingSubclassSpellLists } from '@/lib/subclassSpells';
+import { getSpellcastingSource } from '@/lib/spellSlots';
 import type { AbilityScores } from '@/types/dnd';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Link } from 'react-router-dom';
@@ -43,27 +47,44 @@ export function SpellsSelectionPage() {
   const selectedSourceIds = builderState.selectedSourceIds;
   const { classes, spells } = useContentLibrary();
 
-  const selectedClasses = useMemo<SelectedClassWithLevel[]>(() => {
+  const resolvedClasses = useMemo(() => {
     // Canonical lookup, not an exact id match: a character holding an older class id otherwise
     // reads as having no spellcasting class at all and the step says "select a spellcasting class".
     return resolveCharacterClasses({
       classes: builderState.character?.classes ?? [],
       getClassById: (classId) => resolveClassById(classes, classId),
       getSubclassById: (classId, subclassId) => resolveSubclassById(classes, classId, subclassId)
-    }).map(({ entry, cls, subclass }) => ({
+    });
+  }, [builderState.character?.classes, classes]);
+  const selectedClasses = useMemo<SelectedClassWithLevel[]>(() => {
+    return resolvedClasses.map(({ entry, cls, subclass }) => ({
       cls,
       level: entry.level,
       subclassId: entry.subclassId,
       subclass
     }));
-  }, [builderState.character?.classes, classes]);
+  }, [resolvedClasses]);
+  const { subclassSpellOptions, subclassSpellSelections } = builderState.character ?? {};
+  // Spell name to the class whose list the subclass adds it to.
+  const expandedSpells = useMemo(
+    () => new Map(resolvedClasses.flatMap((resolved) => getActiveExpandedSpells(resolved, subclassSpellOptions)
+      .map((name) => [normalizeName(name), normalizeName(resolved.cls.name)]))),
+    [resolvedClasses, subclassSpellOptions]
+  );
+  const hasSubclassSpells = resolvedClasses.some((resolved) => getActiveSubclassSpellChoices(resolved, subclassSpellOptions).length > 0)
+    || getPendingSubclassSpellLists(resolvedClasses).length > 0;
+  const grantedSpells = useMemo(
+    () => resolveSubclassSpellEntries(resolvedClasses, { subclassSpellOptions, subclassSpellSelections }, spells),
+    [resolvedClasses, spells, subclassSpellOptions, subclassSpellSelections]
+  );
 
   const spellMap = useMemo(() => new Map(spells.map((spell) => [spell.id, spell])), [spells]);
 
   // The ability a class casts with, which is the one fact the Class step's old Spellcasting tab
   // carried that is not already a count on this page.
   const castingAbilityFor = (classId: string) => {
-    const ability = selectedClasses.find((entry) => entry.cls.id === classId)?.cls.spellcasting?.ability;
+    const selected = selectedClasses.find((entry) => entry.cls.id === classId);
+    const ability = selected ? getSpellcastingSource(selected)?.ability : undefined;
     const names = Array.isArray(ability) ? ability : [ability];
     return names
       .filter((name): name is keyof AbilityScores => Boolean(name))
@@ -78,16 +99,19 @@ export function SpellsSelectionPage() {
     return getSpellcastingRulesSummary({
       selectedClasses,
       abilityScores: effectiveAbilityScores,
-      selectedSpells: builderState.character?.spells || [],
+      selectedSpells: countedSpellPicks(builderState.character?.spells ?? [], grantedSpells, (spellId) => spellMap.get(spellId)),
       getSpellById: (spellId) => spellMap.get(spellId)
     });
-  }, [builderState.character?.spells, effectiveAbilityScores, selectedClasses, spellMap]);
+  }, [builderState.character?.spells, effectiveAbilityScores, grantedSpells, selectedClasses, spellMap]);
 
   const leveledSpellDisplay = spellRules.leveledSpellLimit === undefined
     ? `${spellRules.selectedLeveledSpells} selected`
     : `${spellRules.selectedLeveledSpells} / ${spellRules.leveledSpellLimit}`;
 
-  const availableClassNames = useMemo(() => [...spellRules.availableClassNames].sort((left, right) => left.localeCompare(right)), [spellRules.availableClassNames]);
+  const availableClassNames = useMemo(() => [...new Set([
+    ...spellRules.availableClassNames,
+    ...resolvedClasses.flatMap(getActiveExpandedClasses)
+  ])].sort((left, right) => left.localeCompare(right)), [resolvedClasses, spellRules.availableClassNames]);
   const normalizedAvailableClassNames = useMemo(() => {
     return new Set(availableClassNames.map((entry) => normalizeName(entry)));
   }, [availableClassNames]);
@@ -102,12 +126,14 @@ export function SpellsSelectionPage() {
         spell.school.toLowerCase().includes(searchQuery.toLowerCase()) ||
         spell.source.toLowerCase().includes(searchQuery.toLowerCase());
       const matchesSource = sourceMatchesSelection(spell.source, spell.sourceId, selectedSourceIds);
+      const expandedClass = expandedSpells.get(normalizeName(spell.name));
       const matchesClass = normalizedAvailableClassNames.size > 0
-        && spell.classes.some((entry) => normalizedAvailableClassNames.has(normalizeName(entry)));
+        && (expandedClass !== undefined || spell.classes.some((entry) => normalizedAvailableClassNames.has(normalizeName(entry))));
       const matchesUnlockedLevel = spell.level === 0 || spell.level <= spellRules.maxSelectableSpellLevel;
       const matchesLevelFilter = levelFilter === 'all' || String(spell.level) === levelFilter;
       const matchesSchool = schoolFilter === 'all' || spell.school === schoolFilter;
       const matchesClassFilter = classFilter === 'all'
+        || expandedClass === normalizeName(classFilter)
         || spell.classes.some((entry) => normalizeName(entry) === normalizeName(classFilter));
       const matchesRitual = !ritualOnly || spell.ritual;
       const matchesConcentration = !concentrationOnly || spell.concentration;
@@ -141,7 +167,7 @@ export function SpellsSelectionPage() {
     });
 
     return nextSpells;
-  }, [classFilter, concentrationOnly, levelFilter, normalizedAvailableClassNames, ritualOnly, schoolFilter, searchQuery, selectedClassEdition, selectedSourceIds, sortBy, spellRules.maxSelectableSpellLevel, spells]);
+  }, [classFilter, concentrationOnly, expandedSpells, levelFilter, normalizedAvailableClassNames, ritualOnly, schoolFilter, searchQuery, selectedClassEdition, selectedSourceIds, sortBy, spellRules.maxSelectableSpellLevel, spells]);
 
   const isSelected = (spellId: string) => {
     return (builderState.character?.spells || []).some((spell) => spell.spellId === spellId);
@@ -151,6 +177,9 @@ export function SpellsSelectionPage() {
     const spell = spellMap.get(spellId);
     if (!spell) {
       return 'Spell data is unavailable.';
+    }
+    if (isGrantedSpell(grantedSpells, spell.name)) {
+      return 'Your subclass already grants this spell.';
     }
     if (spellRules.classes.length === 0) {
       return 'Select a spellcasting class first.';
@@ -261,6 +290,28 @@ export function SpellsSelectionPage() {
           )}
         </CardContent>
       </Card>
+
+      {grantedSpells.length > 0 || hasSubclassSpells ? (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Subclass Spells</CardTitle>
+            <CardDescription>Granted spells are always prepared and don't count against your limits.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <SubclassSpellOptions
+              resolvedClasses={resolvedClasses}
+              character={{ subclassSpellOptions, subclassSpellSelections }}
+              spells={spells}
+              onChange={updateBuilderCharacter}
+            />
+            <div className="flex flex-wrap gap-2">
+              {grantedSpells.filter((entry) => !entry.spellbook).map((entry) => (
+                <Badge key={entry.id} variant="secondary">{entry.name}</Badge>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      ) : null}
 
       <div className="relative">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />

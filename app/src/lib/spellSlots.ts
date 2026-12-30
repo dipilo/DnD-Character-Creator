@@ -59,7 +59,8 @@ const getClassLookupKey = (cls: Class) => `${normalizeName(cls.id)} ${normalizeN
 export const classMatches = (cls: Class, token: string) => getClassLookupKey(cls).includes(token);
 
 const getSubclassSpellcasting = (entry: SlotClassEntry) => {
-  if (!entry.subclass?.spellcasting) {
+  // A subclass above the character's level is parked, so it grants nothing yet.
+  if (!entry.subclass?.spellcasting || entry.level < entry.cls.subclassLevel) {
     return undefined;
   }
 

@@ -85,6 +85,32 @@ export interface FeatureOption {
   prerequisites?: FeatureOptionPrerequisites;
 }
 
+export interface SubclassSpellChoice {
+  id: string;
+  /** The class level the pick arrives at. */
+  level: number;
+  count: number;
+  /** 0 is a cantrip. */
+  spellLevels: number[];
+  classes?: string[];
+  schools?: string[];
+  /** Written in a wizard's spellbook, so it still has to be prepared. */
+  spellbook?: boolean;
+  option?: string;
+}
+
+export interface SubclassExpandedSpell {
+  name: string;
+  option?: string;
+}
+
+/** `level` is the class level; `option` names one of several lists the player picks between. */
+export interface SubclassSpellGrant {
+  name: string;
+  level: number;
+  option?: string;
+}
+
 export interface Subclass {
   id: string;
   classId?: string;
@@ -92,6 +118,11 @@ export interface Subclass {
   description: string;
   features: Feature[];
   spellcasting?: SpellcastingProgression;
+  /** Always prepared, by name, and outside every known or prepared limit. */
+  grantedSpells?: SubclassSpellGrant[];
+  spellChoices?: SubclassSpellChoice[];
+  /** Added to what the class can pick from; grants none of them. */
+  expandedSpells?: SubclassExpandedSpell[];
   resources?: ClassResource[];
   source?: string;
   sourceId?: string;
@@ -487,6 +518,10 @@ export interface Character {
   multiclassPrerequisitesWaived?: boolean;
   /** The feat's, not a class's, so they count against no known or prepared limit. */
   featSpellSelections?: Record<string, string[]>;
+  /** Which spell list a subclass that offers several is using, by subclass id. */
+  subclassSpellOptions?: Record<string, string>;
+  /** Spell ids per `SubclassSpellChoice.id`. */
+  subclassSpellSelections?: Record<string, string[]>;
   /** Apart from `proficiencies.skills`, or Expertise reads as a second grant. */
   expertiseSelections?: Record<string, string[]>;
   proficiencies: {
@@ -525,6 +560,10 @@ export interface Character {
   wildShape?: WildShapeState;
   /** The purse, by coin. Absent means none of that coin, so a new character carries nothing. */
   currency?: Partial<Record<CoinUnit, number>>;
+  /** Starting-equipment coins already paid into `currency`, so a second save pays nothing. */
+  startingCoins?: Partial<Record<CoinUnit, number>>;
+  /** As printed, "Chaotic Good". */
+  alignment?: string;
   personality?: {
     traits: string;
     ideals: string;

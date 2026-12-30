@@ -167,3 +167,70 @@ export const readAdditionalSpells = (blocks, { idPrefix = 'spells', spellLevelBy
 
   return out;
 };
+
+const GRANT_KINDS = ['prepared', 'known', 'innate'];
+
+/** Every entry a block states under the kinds asked for, with the class level it sits under. */
+const readBlockEntries = (block, kinds) => kinds.flatMap((kind) =>
+  Object.entries(block?.[kind] ?? {}).flatMap(([key, value]) => {
+    const leaves = [];
+    collectLeaves(value, undefined, leaves);
+    return leaves.map(({ entry }) => ({ kind, entry, level: Number(key) || 0 }));
+  }));
+
+const readBlockGrants = (block) => {
+  const grants = new Map();
+  for (const { entry, level } of readBlockEntries(block, GRANT_KINDS)) {
+    // A `choose` or an `all` is the player's pick, not a grant.
+    if (typeof entry !== 'string') continue;
+    const { name } = readSpellReference(entry);
+    grants.set(name, Math.min(level, grants.get(name) ?? level));
+  }
+  return grants;
+};
+
+/** Several blocks are alternatives; an unnamed one goes by its spells. */
+const readBlockOption = (blocks, block) => {
+  const option = blocks.length > 1 ? block.name ?? [...readBlockGrants(block).keys()].join(', ') : '';
+  return option ? { option } : {};
+};
+
+/** A subclass's own grants, keyed by class level. */
+export const readSubclassSpells = (blocks) => (blocks ?? []).flatMap((block) =>
+  [...readBlockGrants(block)].map(([name, level]) => ({ name, level, ...readBlockOption(blocks, block) })));
+
+/** Spells added to what the class can pick from, which grants none of them. */
+export const readSubclassExpandedSpells = (blocks) => (blocks ?? []).flatMap((block) =>
+  readBlockEntries(block, ['expanded'])
+    .filter(({ entry }) => typeof entry === 'string')
+    .map(({ entry }) => ({ name: readSpellReference(entry).name, ...readBlockOption(blocks, block) })));
+
+/** The spells a subclass leaves for the player to pick. */
+export const readSubclassSpellChoices = (blocks, { idPrefix, className }) => {
+  const choices = new Map();
+  for (const block of blocks ?? []) {
+    for (const { kind, entry, level } of readBlockEntries(block, GRANT_KINDS)) {
+      if (typeof entry === 'string') continue;
+      if (typeof entry.choose !== 'string') {
+        console.warn(`${idPrefix}: a spell pick is stated in a shape this reader does not know; it is left off.`);
+        continue;
+      }
+      const filter = parseSpellFilter(entry.choose);
+      // A wizard's picks go in the spellbook, which holds no cantrips and prepares nothing.
+      const spellbook = kind === 'known' && className === 'Wizard';
+      const choice = {
+        level,
+        spellLevels: spellbook ? filter.levels.filter((spellLevel) => spellLevel > 0) : filter.levels,
+        ...(filter.classes.length > 0 ? { classes: filter.classes } : {}),
+        ...(filter.schools.length > 0 ? { schools: filter.schools } : {}),
+        ...(spellbook ? { spellbook } : {}),
+        ...readBlockOption(blocks, block)
+      };
+      const key = JSON.stringify(choice);
+      const held = choices.get(key);
+      choices.set(key, { ...choice, count: (held?.count ?? 0) + (Number(entry.count ?? 1) || 1) });
+    }
+  }
+  const byLevel = [...choices.values()].sort((left, right) => left.level - right.level);
+  return byLevel.map((choice, index) => ({ id: `${idPrefix}-spell-choice-${index}`, ...choice }));
+};

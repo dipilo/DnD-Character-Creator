@@ -1,5 +1,5 @@
 import { baseBackgrounds } from './backgrounds';
-import { baseClasses } from './classes';
+import { baseClasses } from './baseClasses';
 import { baseSpecies } from './species';
 import { resolveSourceId } from './librarySources';
 import { getSourceEntryCount } from './sourceFiles/registry';

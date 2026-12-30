@@ -1,6 +1,9 @@
 import { type ChangeEvent, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCharacterStore } from '@/store/characterStore';
+import { isSameSpell, resolveSubclassSpellEntries } from '@/lib/featGrants';
+import { COIN_UNITS, getCoins } from '@/lib/sheetPlayState';
+import { settleStartingCoins, withoutCoinLines } from '@/lib/startingCoins';
 import {
   getRuntimeClassById,
   getRuntimeEquipmentById,
@@ -14,6 +17,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { AlignmentSelect } from '@/components/character/AlignmentSelect';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
@@ -73,7 +77,7 @@ function formatSelectedEquipmentLabel(name: string, quantity: number) {
 export function ReviewPage() {
   const navigate = useNavigate();
   const { builderState, addCharacter, getCharacter, resetBuilder, setPendingSeat, updateBuilderCharacter, updateCharacter } = useCharacterStore();
-  const { backgrounds, equipment, feats } = useContentLibrary();
+  const { backgrounds, equipment, feats, spells } = useContentLibrary();
 
   const character = builderState.character;
   const editedCharacter = builderState.editingCharacterId ? getCharacter(builderState.editingCharacterId) : undefined;
@@ -141,8 +145,14 @@ export function ReviewPage() {
       label: entry.name
     }));
   }, [backgrounds, character.equipment, equipment]);
+  const carriedEquipment = withoutCoinLines(selectedEquipment);
+  const settledPurse = settleStartingCoins(character, selectedEquipment);
+  const purseLabel = [...COIN_UNITS].reverse()
+    .filter((unit) => getCoins(settledPurse, unit) > 0)
+    .map((unit) => `${getCoins(settledPurse, unit)} ${unit}`)
+    .join(', ');
   const selectedBackgroundEquipment = useMemo(() => {
-    return selectedEquipment.filter((entry) => entry.sourceLabel.includes('Background Equipment'));
+    return withoutCoinLines(selectedEquipment).filter((entry) => entry.sourceLabel.includes('Background Equipment'));
   }, [selectedEquipment]);
 
   const primaryClass = selectedClasses[0]?.cls;
@@ -162,6 +172,12 @@ export function ReviewPage() {
       subclass: entry.subclassId ? getRuntimeSubclass(cls.id, entry.subclassId) : undefined
     }));
   }, [selectedClasses]);
+  const { subclassSpellOptions, subclassSpellSelections } = character;
+  const grantedSpells = useMemo(
+    () => resolveSubclassSpellEntries(resolvedClasses, { subclassSpellOptions, subclassSpellSelections }, spells)
+      .filter((entry) => !selectedSpells.some(({ spell }) => isSameSpell(entry, spell?.name))),
+    [resolvedClasses, selectedSpells, spells, subclassSpellOptions, subclassSpellSelections]
+  );
 
   const persistedClasses = useMemo(() => {
     return character.classes || (primaryClass ? [{ classId: primaryClass.id, level: 1, hitDiceUsed: 0 }] : []);
@@ -363,6 +379,8 @@ export function ReviewPage() {
       multiclassSkillSelections: character.multiclassSkillSelections,
       multiclassPrerequisitesWaived: character.multiclassPrerequisitesWaived,
       featSpellSelections: character.featSpellSelections,
+      subclassSpellOptions: character.subclassSpellOptions,
+      subclassSpellSelections: character.subclassSpellSelections,
       expertiseSelections: character.expertiseSelections,
       abilityScoreMethod: builderState.abilityScoreMethod,
       rolledScores: builderState.rolledScores,
@@ -395,7 +413,8 @@ export function ReviewPage() {
       activeEffects: character.activeEffects,
       concentration: character.concentration,
       wildShape: character.wildShape,
-      currency: character.currency,
+      ...settleStartingCoins(character, selectedEquipment),
+      alignment: character.alignment,
       personality: character.personality,
       appearance: character.appearance,
       faction: character.faction,
@@ -431,9 +450,9 @@ export function ReviewPage() {
       <div className="space-y-6">
         <Card>
           <CardHeader>
-            <CardTitle>Character Name</CardTitle>
+            <CardTitle>Name and Alignment</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="name">Name *</Label>
               <Input
@@ -443,6 +462,11 @@ export function ReviewPage() {
                 onChange={(e) => updateIdentityField({ name: e.target.value })}
               />
             </div>
+            <AlignmentSelect
+              id="alignment"
+              value={character.alignment}
+              onChange={(alignment) => updateIdentityField({ alignment })}
+            />
           </CardContent>
         </Card>
 
@@ -619,9 +643,9 @@ export function ReviewPage() {
             <CardTitle>Equipment</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            {selectedEquipment.length > 0 ? (
+            {carriedEquipment.length > 0 ? (
               <div className="flex flex-wrap gap-2">
-                {selectedEquipment.map((item) => (
+                {carriedEquipment.map((item) => (
                   <Badge key={item.equipmentId} variant="secondary">
                     {item.label}{item.quantity > 1 ? ` x${item.quantity}` : ''}
                   </Badge>
@@ -630,6 +654,7 @@ export function ReviewPage() {
             ) : (
               <p className="text-muted-foreground">No equipment selected yet.</p>
             )}
+            {purseLabel ? <p className="text-sm"><span className="font-medium">Purse:</span> {purseLabel}</p> : null}
 
             <Separator />
 
@@ -660,12 +685,15 @@ export function ReviewPage() {
             <CardTitle>Spells</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            {selectedSpells.length > 0 ? (
+            {selectedSpells.length + grantedSpells.length > 0 ? (
               <div className="flex flex-wrap gap-2">
                 {selectedSpells.map(({ entry, spell }) => (
                   <Badge key={entry.spellId} variant="secondary">
                     {spell?.name || humanizeFallbackId(entry.spellId)}
                   </Badge>
+                ))}
+                {grantedSpells.map((entry) => (
+                  <Badge key={entry.id} variant="outline">{entry.name} ({entry.subclassName})</Badge>
                 ))}
               </div>
             ) : (

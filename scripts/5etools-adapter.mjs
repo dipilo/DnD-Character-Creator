@@ -7,7 +7,7 @@ import { applyProseResources } from './lib/classResources.mjs';
 import { featureDiceFromColumns, resourcesFromColumns } from './lib/classTables.mjs';
 import { extractFeatBenefitStructures } from './lib/featBenefits.mjs';
 import { expandFiveEToolsVersions, resolveFiveEToolsCopies } from './lib/fiveEToolsCopy.mjs';
-import { readAdditionalSpells, SPELL_SCHOOL_BY_CODE } from './lib/fiveEToolsSpells.mjs';
+import { readAdditionalSpells, readSubclassExpandedSpells, readSubclassSpellChoices, readSubclassSpells, SPELL_SCHOOL_BY_CODE } from './lib/fiveEToolsSpells.mjs';
 
 const SIZE_MAP = { T: 'Tiny', S: 'Small', M: 'Medium', L: 'Large', H: 'Huge', G: 'Gargantuan' };
 const ABILITY_MAP = { str: 'strength', dex: 'dexterity', con: 'constitution', int: 'intelligence', wis: 'wisdom', cha: 'charisma' };
@@ -209,10 +209,13 @@ const indexFluff = (entries) => {
 /** "Half-Elf (Variant; Drow Descent)" is written up as Half-Elf; the lineage adds no prose. */
 const withoutLineage = (name) => String(name ?? '').replace(/\s*\([^()]*\)\s*$/, '').trim();
 
-const readFluff = (index, name, source) => {
+const readFluff = (index, name, ...sources) => {
   const lowered = String(name ?? '').toLowerCase().trim();
   const candidates = [
-    `${lowered}|${String(source ?? '').toLowerCase()}`,
+    ...sources.filter(Boolean).flatMap((source) => [
+      `${lowered}|${String(source).toLowerCase()}`,
+      `${withoutLineage(lowered)}|${String(source).toLowerCase()}`
+    ]),
     lowered,
     withoutLineage(lowered)
   ];
@@ -477,6 +480,13 @@ const lineageName = (race, subrace, index) => {
   return name.startsWith(race.name) ? name : `${race.name} (${name})`;
 };
 
+// 2024 lineages are printed "Goliath; Cloud Giant Ancestry", which no reader splits.
+const bracketLineage = (race) => {
+  const match = /^([^;(]+);\s*(.+)$/.exec(String(race.name ?? ''));
+  if (!match || /^variant$/i.test(match[1].trim())) return race;
+  return { ...race, name: `${match[1].trim()} (${match[2].trim()})` };
+};
+
 // The merge below mirrors `Renderer.race._getMergedSubrace` in 5etools; the rules are its, not
 // this repo's, so a lineage reads the way the site renders it.
 const SUBRACE_CONCAT_KEYS = ['traitTags', 'languageProficiencies'];
@@ -552,6 +562,8 @@ const mergeSubraceOntoRace = (race, subrace, index) => {
 
   merged.name = lineageName(race, subrace, index);
   merged.source = source ?? race.source;
+  // Another book reprints "Elf" too, so prose the lineage lacks comes from the race it extends.
+  merged.parentSource = race.source;
   return merged;
 };
 
@@ -598,7 +610,7 @@ const mapRace = (race, subracesByRace, ctx) => {
     id: raceId,
     name: race.name,
     description: cleanText(race.entries?.filter?.((entry) => typeof entry === 'string'))
-      || readFluff(ctx.fluff.race, race.name, race.source)
+      || readFluff(ctx.fluff.race, race.name, race.source, race.parentSource)
       || `${race.name} from ${ctx.label}.`,
     size: SIZE_MAP[Array.isArray(race.size) ? race.size[0] : race.size] ?? 'Medium',
     ...(sizeOptions ? { sizeOptions } : {}),
@@ -686,7 +698,7 @@ const toBackgroundEquipment = (groups) => groups.flatMap((group) => {
     name: 'Choose 1',
     type: group[0]?.type ?? 'gear',
     alternatives: group.map((option) => (option.contents
-      ? { name: [option.name, ...option.contents.map((entry) => entry.name)].join(', '), type: option.type }
+      ? { name: option.contents.map((entry) => entry.name).join(', '), type: option.type }
       : option))
   }];
 });
@@ -695,9 +707,11 @@ const mapBackgroundEquipment = (background, itemIndex) => {
   // A background states its groups as the list itself; a class wraps the same list in `defaultData`.
   if (background.startingEquipment) {
     const groups = Array.isArray(background.startingEquipment)
-      ? { defaultData: background.startingEquipment }
-      : background.startingEquipment;
-    return toBackgroundEquipment(mapEquipmentOptions(groups, itemIndex));
+      ? background.startingEquipment
+      : background.startingEquipment.defaultData ?? [];
+    const printed = findNamedEntry(background.entries, /^equipment\b/i);
+    const defaultData = trustPrintedCoins(background.name, groups, printed?.entry ?? printed?.entries ?? []);
+    return toBackgroundEquipment(mapEquipmentOptions({ defaultData }, itemIndex));
   }
 
   const line = findNamedEntry(background.entries, /^equipment\b/i);
@@ -1201,12 +1215,22 @@ const mapSubclasses = (subclasses, subclassFeatures, optionIndex, ctx) => {
       }))
       .filter((feature) => feature.description);
 
+    const spellcasting = mapSubclassSpellcasting(subclass);
+    const spellChoices = readSubclassSpellChoices(subclass.additionalSpells, {
+      idPrefix: toSourcedId(ctx.sourceId, subclass.className, subclass.name),
+      className: subclass.className
+    });
+    const expandedSpells = readSubclassExpandedSpells(subclass.additionalSpells);
     const mapped = {
       id: toSourcedId(ctx.sourceId, subclass.className, subclass.name),
       classId: slugify(subclass.className),
       name: subclass.name,
       description: cleanText(subclass.entries) || `${subclass.name} subclass for the ${subclass.className}.`,
       features,
+      ...(spellcasting ? { spellcasting } : {}),
+      ...(subclass.additionalSpells ? { grantedSpells: readSubclassSpells(subclass.additionalSpells) } : {}),
+      ...(spellChoices.length > 0 ? { spellChoices } : {}),
+      ...(expandedSpells.length > 0 ? { expandedSpells } : {}),
       source: ctx.label,
       sourceId: ctx.sourceId
     };
@@ -1654,6 +1678,25 @@ const optionTypeForItem = (item) => {
 
 const GOLD_IN_COPPER = 100;
 
+const formatCoins = (copper) => {
+  if (copper % 100 === 0) return `${copper / 100} gp`;
+  return copper % 10 === 0 ? `${copper / 10} sp` : `${copper} cp`;
+};
+
+/** The 2024 Cleric's data says 70 gp where its printed line says 7, so the printed line wins. */
+const trustPrintedCoins = (name, groups, prose) => {
+  const lines = groups.flatMap((group) => Object.values(group ?? {}).flat()).filter((entry) => typeof entry?.value === 'number');
+  const printed = [...cleanText(prose).matchAll(/(\d[\d,]*) gp\b/gi)].map((match) => Number(match[1].replaceAll(',', '')) * GOLD_IN_COPPER);
+  if (lines.length !== printed.length) return groups;
+
+  const corrected = new Map(lines.map((entry, index) => [entry, { ...entry, value: printed[index] }]));
+  for (const [entry, { value }] of corrected) {
+    if (entry.value !== value) console.warn(`${name}: starting coins are stated as ${entry.value} copper and printed as ${value}; using the printed amount.`);
+  }
+  return groups.map((group) => Object.fromEntries(Object.entries(group ?? {})
+    .map(([key, entries]) => [key, Array.isArray(entries) ? entries.map((entry) => corrected.get(entry) ?? entry) : entries])));
+};
+
 const mapEquipmentEntry = (entry, itemIndex) => {
   if (typeof entry === 'string') {
     return mapEquipmentEntry({ item: entry }, itemIndex);
@@ -1669,6 +1712,12 @@ const mapEquipmentEntry = (entry, itemIndex) => {
       return null;
     }
     return { name: `${gold} gp`, type: 'gold' };
+  }
+
+  if (typeof entry.containsValue === 'number') {
+    const { containsValue, ...container } = entry;
+    const option = mapEquipmentEntry(container, itemIndex);
+    return option && { ...option, name: `${option.name} containing ${formatCoins(containsValue)}` };
   }
 
   const categories = entry.equipmentTypes ?? (entry.equipmentType ? [entry.equipmentType] : null);
@@ -1712,7 +1761,10 @@ const mapEquipmentOptions = (startingEquipment, itemIndex) => {
       continue;
     }
 
-    groups.push(alternatives.map(([first, ...rest]) => (rest.length > 0 ? { ...first, contents: rest } : first)));
+    // Named by its first item, which stored selections are keyed on, and still listing it.
+    groups.push(alternatives.map((items) => (items.length > 1
+      ? { name: items[0].name, type: items[0].type, contents: items }
+      : items[0])));
   }
 
   return groups;
@@ -1733,6 +1785,12 @@ const mapSpellcasting = (cls) => {
   // The data states the formula a class prepares by; a class that prepares nothing states none.
   if (cls.preparedSpells || cls.preparedSpellsProgression) spellcasting.spellPreparation = true;
   return spellcasting;
+};
+
+const mapSubclassSpellcasting = (subclass) => {
+  const spellcasting = mapSpellcasting({ ...subclass, classTableGroups: subclass.subclassTableGroups });
+  // An ability alone only sets a save DC (Way of the Four Elements); slots make a caster.
+  return spellcasting?.spellSlots ? spellcasting : undefined;
 };
 
 // --- the class ------------------------------------------------------------------------------
@@ -1798,7 +1856,9 @@ const mapClass = (cls, context) => {
     ...(resources ? { resources } : {}),
     ...(featureDice ? { featureDice } : {}),
     ...(spellcasting ? { spellcasting } : {}),
-    equipmentOptions: mapEquipmentOptions(cls.startingEquipment, itemIndex),
+    equipmentOptions: mapEquipmentOptions({
+      defaultData: trustPrintedCoins(cls.name, cls.startingEquipment?.defaultData ?? [], cls.startingEquipment?.entries ?? [])
+    }, itemIndex),
     source: ctx.label,
     sourceId: ctx.sourceId
   };
@@ -1941,7 +2001,7 @@ export const buildCanonicalContentFrom5eTools = (rawInput, { sourceId, label, so
   // A pool the level table does not state is read from the feature's own sentences, by the same
   // module the document imports use.
   const content = applyProseResources({
-    species: [...races, ...adoptedRaces].map((race) => mapRace(race, subracesByRace, ctx)),
+    species: [...races, ...adoptedRaces].map((race) => mapRace(bracketLineage(race), subracesByRace, ctx)),
     classes,
     subclasses,
     backgrounds: keep(raw.background).map((background) => mapBackground(background, ctx, itemIndex)),

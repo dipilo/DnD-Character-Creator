@@ -1,11 +1,10 @@
 // A feat's choices belong on the step where the feat was taken.
 import { useMemo } from 'react';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { FeatureOptionSelector } from '@/components/builder/FeatureOptionSelector';
-import { SheetCatalogPicker } from '@/components/character/SheetCatalogPicker';
+import { SpellChoiceRow } from '@/components/spells/SpellChoiceRow';
 import {
   getAbilityScoreChoiceConfigs,
   getFeatAbilityScoreModeKey,
@@ -19,7 +18,6 @@ import {
   updateFeatSpellSelection
 } from '@/lib/featGrants';
 import { getSelectedFeatureOptionIds, updateFeatureOptionSelections } from '@/lib/featureOptions';
-import { X } from 'lucide-react';
 import type { AbilityScores, Character, Class, Feat, Spell } from '@/types/dnd';
 
 const NONE = '__none__';
@@ -167,12 +165,13 @@ export function FeatChoicesPanel({
       ) : null}
 
       {(feat.spellChoices ?? []).map((choice) => (
-        <FeatSpellChoiceRow
+        <SpellChoiceRow
           key={choice.id}
-          choice={choice}
+          label={capitalize(choice.label)}
+          count={choice.count}
+          candidates={resolveFeatSpellChoiceCandidates(choice, spells, preferredEdition)}
           selected={character.featSpellSelections?.[choice.id] ?? []}
           spells={spells}
-          preferredEdition={preferredEdition}
           onToggle={(spellId) => setSpellSelection(choice.id, spellId)}
         />
       ))}
@@ -198,75 +197,6 @@ export function FeatChoicesPanel({
           </div>
         );
       })}
-    </div>
-  );
-}
-
-interface FeatSpellChoiceRowProps {
-  readonly choice: NonNullable<Feat['spellChoices']>[number];
-  readonly selected: string[];
-  readonly spells: readonly Spell[];
-  readonly preferredEdition: RulesEdition;
-  readonly onToggle: (spellId: string) => void;
-}
-
-function FeatSpellChoiceRow({ choice, selected, spells, preferredEdition, onToggle }: FeatSpellChoiceRowProps) {
-  const candidates = useMemo(
-    () => resolveFeatSpellChoiceCandidates(choice, spells, preferredEdition),
-    [choice, preferredEdition, spells]
-  );
-  const chosen = new Set(selected);
-  const remaining = Math.max(0, choice.count - selected.length);
-  const pickLabel = remaining === 1 ? 'a spell' : `${remaining} spells`;
-
-  return (
-    <div className="space-y-2">
-      <Separator />
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-medium">{capitalize(choice.label)}</p>
-        {remaining > 0 ? (
-          <SheetCatalogPicker
-            triggerLabel={`Choose ${pickLabel}`}
-            title="Choose a spell"
-            description={choice.label}
-            items={candidates
-              .filter((spell) => !chosen.has(spell.id))
-              .map((spell) => ({
-                id: spell.id,
-                name: spell.name,
-                detail: `${spellLevelLabel(spell.level)} · ${spell.school} · ${spell.source}`,
-                keywords: spell.school
-              }))}
-            onPick={onToggle}
-          />
-        ) : null}
-      </div>
-      <div className="flex flex-wrap gap-2">
-        {selected.map((spellId) => {
-          const spell = candidates.find((entry) => entry.id === spellId)
-            ?? spells.find((entry) => entry.id === spellId);
-          return (
-            <Button
-              key={spellId}
-              type="button"
-              size="sm"
-              variant="secondary"
-              className="min-h-11"
-              onClick={() => onToggle(spellId)}
-            >
-              {spell?.name ?? spellId}
-              <X className="ml-2 h-3 w-3" />
-            </Button>
-          );
-        })}
-        {selected.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            {candidates.length === 0
-              ? 'No spells in the enabled sources match this line.'
-              : 'Nothing chosen yet.'}
-          </p>
-        ) : null}
-      </div>
     </div>
   );
 }

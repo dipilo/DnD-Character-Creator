@@ -205,7 +205,7 @@ export const getCoins = (character: Pick<Character, 'currency'>, unit: CoinUnit)
   Math.max(0, Math.trunc(character.currency?.[unit] ?? 0));
 
 /** A coin nobody carries is dropped rather than stored as a zero, so an untouched purse is absent. */
-export function setCoins(character: Character, unit: CoinUnit, amount: number): Partial<Character> {
+export function setCoins(character: Pick<Character, 'currency'>, unit: CoinUnit, amount: number): Partial<Character> {
   const next = { ...(character.currency ?? {}) };
   const value = Math.max(0, Math.trunc(amount));
   if (value === 0) delete next[unit];

@@ -1,7 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { listCampaignCharacters, listPlayers } from '@/lib/api';
-import type { CampaignCharacterSummary, Player } from '@/lib/api';
+import type { CampaignCharacterSummary, CampaignMember, Player } from '@/lib/api';
+import { isCampaignOwner, membershipPlayerId } from '@/store/campaignStore';
+
+/** Radix rejects an empty item value, so "no seat" needs one of its own. */
+export const UNSEATED = 'unseated';
+
+export const seatIdFromValue = (value: string): number | null => (value === UNSEATED ? null : Number(value));
+
+/** The seats `resolveScope` accepts from this member; any other one only answers 403. */
+export const usableSeats = (players: Player[], membership: CampaignMember | null): Player[] =>
+  isCampaignOwner(membership) ? players : players.filter((player) => player.id === membershipPlayerId(membership));
 
 /** The campaign in the URL. Every page under `/campaign/:campaignId` reads it from here. */
 export function useCampaignId(): number {

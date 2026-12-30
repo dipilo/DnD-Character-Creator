@@ -121,6 +121,38 @@ export const groupSpeciesByBase = (entries: Species[]): SpeciesGroup[] => {
   }));
 };
 
+const toSentences = (text: string) => text.split(/(?<=[.!?])\s+|\n/).map((part) => part.replace(/^•\s*/, '').trim()).filter(Boolean);
+
+/** Lineages share most of their text with the species, so only the sentences no sibling repeats are kept. */
+export const describeLineages = (group: SpeciesGroup): Map<string, string> => {
+  const nodes: SpeciesLineageNode[] = [];
+  const walk = (entries: SpeciesLineageNode[]) => {
+    for (const node of entries) {
+      nodes.push(node);
+      walk(node.children);
+    }
+  };
+  walk(group.lineages);
+
+  const featureText = (entry: Species | SpeciesVariant) => entry.features.map((feature) => feature.description).join('\n');
+  const uses = new Map<string, number>();
+  for (const entry of [group.base, ...nodes.map((node) => node.variant ?? node.species)]) {
+    if (!entry) continue;
+    for (const sentence of new Set(toSentences(`${entry.description}\n${featureText(entry)}`))) {
+      uses.set(sentence, (uses.get(sentence) ?? 0) + 1);
+    }
+  }
+  const ownText = (text: string) => toSentences(text).filter((sentence) => uses.get(sentence) === 1).join(' ');
+
+  const described = new Map<string, string>();
+  for (const node of nodes) {
+    const entry = node.variant ?? node.species;
+    const own = entry && (ownText(entry.description) || ownText(featureText(entry)));
+    if (own) described.set(node.key, own);
+  }
+  return described;
+};
+
 /** Every species id in a group, so a selection made anywhere in it reads as selected on the card. */
 export const collectGroupSpeciesIds = (group: SpeciesGroup): string[] => {
   const ids: string[] = group.base ? [group.base.id] : [];

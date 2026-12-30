@@ -7,7 +7,7 @@
     "aliases": [],
     "description": "Imported from 5etools data (source ERLW).",
     "origin": "imported-json",
-    "importedAt": "2026-11-09T21:44:07.128Z",
+    "importedAt": "2026-12-30T06:42:27.581Z",
     "parser": "5etools-adapter",
     "visibility": "private"
   },
@@ -996,7 +996,7 @@
       {
         "id": "erlw-elf-mark-of-shadow",
         "name": "Elf (Mark of Shadow)",
-        "description": "Elves in the realm of Lorwyn-Shadowmoor possess black, pupilless eyes; curved horns; legs that end in cloven hooves; and pointed ears. The elves of Lorwyn exhibit stark differences physically as well as culturally from their Shadowmoor counterparts.\nIn Lorwyn.",
+        "description": "Elves are a magical people of otherworldly grace, living in the world but not entirely part of it. They live in places of ethereal beauty, in the midst of ancient forests or in silvery spires glittering with faerie light, where soft music drifts through the air and gentle fragrances waft on the breeze. Elves love nature and magic, art and artistry, music and poetry, and the good things of the world.",
         "size": "Medium",
         "speed": 30,
         "abilityScoreIncreases": [
@@ -2187,7 +2187,7 @@
             "type": "gear"
           },
           {
-            "name": "purse",
+            "name": "purse containing 20 gp",
             "type": "gear"
           }
         ],

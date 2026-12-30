@@ -1,7 +1,7 @@
 // How the picker folds 167 flat species into one card per base. Run with `npm run test:species-groups`.
 import assert from 'node:assert/strict';
 
-const { groupSpeciesByBase, parseSpeciesLineage, collectGroupSpeciesIds, findSpeciesGroup, lineagesBesideVariantsOf, findLineageNode } =
+const { groupSpeciesByBase, parseSpeciesLineage, collectGroupSpeciesIds, findSpeciesGroup, lineagesBesideVariantsOf, findLineageNode, describeLineages } =
   await import('@/lib/speciesGroups');
 
 const species = (name, overrides = {}) => ({
@@ -147,6 +147,18 @@ check("a descent's variant features nest under it rather than standing alone", (
   assert.deepEqual(descent?.children.map((node) => node.name), ['Skill Versatility', 'Swim Speed']);
   // The base and the two variant features; the descent itself is the heading they sit under.
   assert.equal(groups[0].selectableCount, 3);
+});
+
+check('a lineage is described by its own write-up, or by the trait that sets it apart', () => {
+  const trait = (description) => ({ id: description, name: 'Trait', description, level: 1, source: 'Book' });
+  const [group] = groupSpeciesByBase([
+    species('Tiefling', { description: 'Shared prose.', features: [trait('Darkvision.')] }),
+    species('Tiefling (Abyssal Legacy)', { description: 'Shared prose.', features: [trait('Darkvision.'), trait('You have a legacy. You resist poison.')] }),
+    species('Tiefling (Infernal Legacy)', { description: 'Shared prose.', features: [trait('Darkvision.'), trait('You have a legacy. You resist fire.')] }),
+    species('Tiefling (Zariel)', { description: 'Tied to Zariel.', features: [trait('Darkvision.')] })
+  ]);
+  const described = describeLineages(group);
+  assert.deepEqual([...described.values()], ['You resist poison.', 'You resist fire.', 'Tied to Zariel.']);
 });
 
 const failed = checks.filter((entry) => !entry.ok);

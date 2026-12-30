@@ -15,7 +15,7 @@ import { toast } from 'sonner';
 import { getRulesEditionLabel, isChoicePlaceholderLabel } from '@/lib/builderRules';
 import { getPoolBlockedOptionIds, getSelectedFeatureOptionIds, updateFeatureOptionSelections } from '@/lib/featureOptions';
 import { SpeciesLineageList } from '@/components/builder/SpeciesLineageList';
-import { findLineageNode, findSpeciesGroup, groupSpeciesByBase, lineagesBesideVariantsOf, parseSpeciesLineage, type SpeciesLineageNode } from '@/lib/speciesGroups';
+import { describeLineages, findLineageNode, findSpeciesGroup, groupSpeciesByBase, lineagesBesideVariantsOf, parseSpeciesLineage, type SpeciesLineageNode } from '@/lib/speciesGroups';
 
 const getAsiKey = (prefix: string, ability: string, amount: number, chooseFrom?: string[]) => {
   return `${prefix}-${ability}-${amount}-${chooseFrom?.join('-') || 'fixed'}`;
@@ -35,6 +35,7 @@ export function SpeciesDetails() {
     () => (species ? findSpeciesGroup(groupSpeciesByBase(librarySpecies), species) : undefined),
     [librarySpecies, species]
   );
+  const lineageDescriptions = useMemo(() => (group ? describeLineages(group) : undefined), [group]);
 
   if (!species) {
     return (
@@ -368,6 +369,7 @@ export function SpeciesDetails() {
                 )}
                 <SpeciesLineageList
                   nodes={siblingLineages}
+                  descriptions={lineageDescriptions}
                   selectedSpeciesId={builderState.character?.speciesId}
                   selectedVariantId={selectedVariant}
                   onSelect={selectLineage}

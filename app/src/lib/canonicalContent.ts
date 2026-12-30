@@ -166,6 +166,25 @@ export const subclassSchema: z.ZodType<Subclass> = z.object({
   description: z.string().min(1),
   features: z.array(featureSchema),
   spellcasting: spellcastingProgressionSchema.optional(),
+  spellChoices: z.array(z.object({
+    id: z.string().min(1),
+    level: z.number().int().nonnegative(),
+    count: z.number().int().positive(),
+    spellLevels: z.array(z.number().int().nonnegative()),
+    classes: z.array(z.string().min(1)).optional(),
+    schools: z.array(z.string().min(1)).optional(),
+    spellbook: z.boolean().optional(),
+    option: z.string().min(1).optional()
+  })).optional(),
+  expandedSpells: z.array(z.object({
+    name: z.string().min(1),
+    option: z.string().min(1).optional()
+  })).optional(),
+  grantedSpells: z.array(z.object({
+    name: z.string().min(1),
+    level: z.number().int().nonnegative(),
+    option: z.string().min(1).optional()
+  })).optional(),
   source: z.string().min(1).optional(),
   sourceId: z.string().min(1).optional()
 });

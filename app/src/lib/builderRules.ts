@@ -1,3 +1,4 @@
+import { splitStartingCoins, type Coins } from '@/lib/startingCoins';
 import type {
   AbilityScoreIncrease,
   AbilityScoreMethod,
@@ -118,6 +119,9 @@ export interface ResolvedEquipmentSelection {
   type: CharacterEquipment['equipmentId'] extends string ? string : never;
   item?: Equipment;
   sourceLabel: string;
+  /** Money the line grants; the purse holds it, and `coinsOnly` leaves nothing to carry. */
+  coins?: Coins;
+  coinsOnly?: boolean;
 }
 
 export interface DerivedArmorClass {
@@ -345,10 +349,12 @@ const findBundledEquipmentOption = (
   }
 
   const bareSlug = childSlug.replace(/--\d+$/, '');
-  return option.contents.find((candidate) => {
+  const stated = option.contents.find((candidate) => {
     const candidateSlug = slugify(candidate.name);
     return candidateSlug === childSlug || candidateSlug === bareSlug;
   });
+  // A corrected amount changes the slug, and the saved "70-gp" is still this option's coins.
+  return stated ?? (/^\d+-[csegp]p$/.test(bareSlug) ? option.contents.find((candidate) => candidate.type === 'gold') : undefined);
 };
 
 const stripQuantityPrefix = (value: string) => {
@@ -1807,8 +1813,10 @@ export const resolveCharacterEquipment = ({
         const background = getBackgroundById?.(backgroundId);
         const backgroundEntry = Number.isFinite(groupIndex) ? background?.equipment[groupIndex] : undefined;
         const option = backgroundEntry?.alternatives?.find((candidate) => slugify(candidate.name) === optionSlug) ?? backgroundEntry;
+        const line = splitStartingCoins(option?.name ?? humanizeFallbackId(optionSlug || entry.equipmentId));
+        const granted = { coins: line.coins, coinsOnly: Boolean(line.coins) && !line.label };
         const resolvedItem = resolveReferencedEquipmentItem({
-          optionName: option?.name,
+          optionName: option ? line.label : undefined,
           resolvedItemId,
           getEquipmentById,
           findEquipmentByName
@@ -1819,9 +1827,9 @@ export const resolveCharacterEquipment = ({
           let resolvedQuantity = entry.quantity;
           if (option?.name) {
             if (resolvedItemId) {
-              resolvedName = replaceEquipmentChoicePlaceholder(option.name, resolvedItem.name);
+              resolvedName = replaceEquipmentChoicePlaceholder(line.label, resolvedItem.name);
             } else {
-              const described = describeResolvedEquipment(option.name, resolvedItem, entry.quantity);
+              const described = describeResolvedEquipment(line.label, resolvedItem, entry.quantity);
               resolvedName = described.name;
               resolvedQuantity = described.quantity;
             }
@@ -1834,7 +1842,8 @@ export const resolveCharacterEquipment = ({
             name: resolvedName,
             type: resolvedItem.type,
             item: resolvedItem,
-            sourceLabel: background?.name ? `${background.name} Background Equipment` : 'Background Equipment'
+            sourceLabel: background?.name ? `${background.name} Background Equipment` : 'Background Equipment',
+            ...granted
           };
         }
 
@@ -1842,9 +1851,10 @@ export const resolveCharacterEquipment = ({
           equipmentId: entry.equipmentId,
           quantity: entry.quantity,
           equipped: entry.equipped,
-          name: option?.name ?? humanizeFallbackId(optionSlug || entry.equipmentId),
+          name: line.label || (option?.name ?? humanizeFallbackId(optionSlug)),
           type: option?.type ?? 'gear',
-          sourceLabel: background?.name ? `${background.name} Background Equipment` : 'Background Equipment'
+          sourceLabel: background?.name ? `${background.name} Background Equipment` : 'Background Equipment',
+          ...granted
         };
       }
 
@@ -1857,7 +1867,10 @@ export const resolveCharacterEquipment = ({
         ? cls?.equipmentOptions[groupIndex]?.find((candidate) => slugify(candidate.name) === optionSlug)
         : undefined;
       const bundledEntry = findBundledEquipmentOption(option, childSlug);
-      const optionLabel = bundledEntry?.name ?? option?.name;
+      const statedLabel = bundledEntry?.name ?? option?.name;
+      const line = splitStartingCoins(statedLabel ?? humanizeFallbackId(childSlug || optionSlug || entry.equipmentId));
+      const granted = { coins: line.coins, coinsOnly: Boolean(line.coins) && !line.label };
+      const optionLabel = statedLabel === undefined ? undefined : line.label;
       // Only a five-segment id carries a pick; with contents the fourth segment is a slug.
       const chosenItemId = parts[4] ?? (option?.contents?.length ? undefined : parts[3]);
       const resolvedItem = resolveReferencedEquipmentItem({
@@ -1889,7 +1902,8 @@ export const resolveCharacterEquipment = ({
           name: resolvedName,
           type: resolvedItem.type,
           item: resolvedItem,
-          sourceLabel
+          sourceLabel,
+          ...granted
         };
       }
 
@@ -1897,9 +1911,10 @@ export const resolveCharacterEquipment = ({
         equipmentId: entry.equipmentId,
         quantity: entry.quantity,
         equipped: entry.equipped,
-        name: optionLabel ?? humanizeFallbackId(childSlug || optionSlug || entry.equipmentId),
+        name: line.label || (statedLabel ?? humanizeFallbackId(childSlug || optionSlug)),
         type: bundledEntry?.type ?? option?.type ?? 'gear',
-        sourceLabel
+        sourceLabel,
+        ...granted
       };
     }
 

@@ -47,6 +47,10 @@ const character = {
   classResourcesUsed: { 'warlock::rages': 2 },
   concentration: { spellId: 'hex', spellName: 'Hex', slotLevel: 1 },
   currency: { gp: 42, sp: 7 },
+  startingCoins: { gp: 15 },
+  subclassSpellOptions: { 'circle-of-the-land': 'Coast' },
+  subclassSpellSelections: { 'lore-spell-choice-0': ['fireball'] },
+  alignment: 'Chaotic Good',
   personality: { traits: 'Quiet', ideals: 'Knowledge', bonds: 'My tome', flaws: 'Curiosity', appearance: 'Tall', backstory: 'Long' },
   appearance: { age: '124', height: "5'9\"", weight: '130 lb', eyes: 'grey', skin: 'pale', hair: 'black' },
   faction: { name: 'The Whispered', symbolImageDataUrl: 'data:image/png;base64,iVBORw0KGgo=' },
@@ -132,6 +136,10 @@ const builderChoiceFields = [
   'classResourcesUsed',
   'concentration',
   'currency',
+  'startingCoins',
+  'subclassSpellOptions',
+  'subclassSpellSelections',
+  'alignment',
 ];
 
 // One cookie jar per simulated device: the same account signed in twice, which is what "open it on

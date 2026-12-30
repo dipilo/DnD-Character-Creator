@@ -7,7 +7,7 @@
     "aliases": [],
     "description": "Imported from 5etools data (source SCAG).",
     "origin": "imported-json",
-    "importedAt": "2026-11-09T21:44:09.889Z",
+    "importedAt": "2026-12-30T06:42:51.437Z",
     "parser": "5etools-adapter",
     "visibility": "private"
   },
@@ -1919,6 +1919,105 @@
             "source": "Sword Coast Adventurer's Guide"
           }
         ],
+        "grantedSpells": [
+          {
+            "name": "Detect Magic",
+            "level": 1
+          },
+          {
+            "name": "Magic Missile",
+            "level": 1
+          },
+          {
+            "name": "Magic Weapon",
+            "level": 3
+          },
+          {
+            "name": "Nystul's Magic Aura",
+            "level": 3
+          },
+          {
+            "name": "Dispel Magic",
+            "level": 5
+          },
+          {
+            "name": "Magic Circle",
+            "level": 5
+          },
+          {
+            "name": "Arcane Eye",
+            "level": 7
+          },
+          {
+            "name": "Leomund's Secret Chest",
+            "level": 7
+          },
+          {
+            "name": "Planar Binding",
+            "level": 9
+          },
+          {
+            "name": "Teleportation Circle",
+            "level": 9
+          }
+        ],
+        "spellChoices": [
+          {
+            "id": "scag-cleric-arcana-domain-spell-choice-0",
+            "level": 1,
+            "spellLevels": [
+              0
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "count": 2
+          },
+          {
+            "id": "scag-cleric-arcana-domain-spell-choice-1",
+            "level": 17,
+            "spellLevels": [
+              6
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "count": 1
+          },
+          {
+            "id": "scag-cleric-arcana-domain-spell-choice-2",
+            "level": 17,
+            "spellLevels": [
+              7
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "count": 1
+          },
+          {
+            "id": "scag-cleric-arcana-domain-spell-choice-3",
+            "level": 17,
+            "spellLevels": [
+              8
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "count": 1
+          },
+          {
+            "id": "scag-cleric-arcana-domain-spell-choice-4",
+            "level": 17,
+            "spellLevels": [
+              9
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "count": 1
+          }
+        ],
         "source": "Sword Coast Adventurer's Guide",
         "sourceId": "scag"
       },
@@ -2096,6 +2195,48 @@
             "source": "Sword Coast Adventurer's Guide"
           }
         ],
+        "grantedSpells": [
+          {
+            "name": "Command",
+            "level": 3
+          },
+          {
+            "name": "Compelled Duel",
+            "level": 3
+          },
+          {
+            "name": "Warding Bond",
+            "level": 5
+          },
+          {
+            "name": "Zone Of Truth",
+            "level": 5
+          },
+          {
+            "name": "Aura Of Vitality",
+            "level": 9
+          },
+          {
+            "name": "Spirit Guardians",
+            "level": 9
+          },
+          {
+            "name": "Banishment",
+            "level": 13
+          },
+          {
+            "name": "Guardian Of Faith",
+            "level": 13
+          },
+          {
+            "name": "Circle Of Power",
+            "level": 17
+          },
+          {
+            "name": "Geas",
+            "level": 17
+          }
+        ],
         "source": "Sword Coast Adventurer's Guide",
         "sourceId": "scag",
         "resources": [
@@ -2176,6 +2317,44 @@
             "description": "When you reach 14th level, you partake some of the true secrets of the Undying. On your turn, you can use a bonus action to regain hit points equal to 1d8 + your warlock level. Additionally, if you put a severed body part of yours back in place when you use this feature, the part reattaches.\nOnce you use this feature, you can't use it again until you finish a short or long rest.",
             "level": 14,
             "source": "Sword Coast Adventurer's Guide"
+          }
+        ],
+        "grantedSpells": [
+          {
+            "name": "Spare The Dying",
+            "level": 1
+          }
+        ],
+        "expandedSpells": [
+          {
+            "name": "False Life"
+          },
+          {
+            "name": "Ray Of Sickness"
+          },
+          {
+            "name": "Blindness/deafness"
+          },
+          {
+            "name": "Silence"
+          },
+          {
+            "name": "Feign Death"
+          },
+          {
+            "name": "Speak With Dead"
+          },
+          {
+            "name": "Aura Of Life"
+          },
+          {
+            "name": "Death Ward"
+          },
+          {
+            "name": "Contagion"
+          },
+          {
+            "name": "Legend Lore"
           }
         ],
         "source": "Sword Coast Adventurer's Guide",
@@ -2264,7 +2443,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 10 gp",
             "type": "gear"
           }
         ],
@@ -2305,7 +2484,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 15 gp",
             "type": "gear"
           }
         ],
@@ -2364,7 +2543,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 10 gp",
             "type": "gear"
           }
         ],
@@ -2394,7 +2573,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 5 gp",
             "type": "gear"
           }
         ],
@@ -2447,7 +2626,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 15 gp",
             "type": "gear"
           }
         ],
@@ -2488,7 +2667,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 5 gp",
             "type": "gear"
           },
           {
@@ -2598,7 +2777,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 15 gp",
             "type": "gear"
           },
           {
@@ -2655,7 +2834,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 10 gp",
             "type": "gear"
           }
         ],
@@ -2696,7 +2875,7 @@
             "type": "tool"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 10 gp",
             "type": "gear"
           }
         ],
@@ -2728,7 +2907,7 @@
         ],
         "equipment": [
           {
-            "name": "Pouch",
+            "name": "Pouch containing 20 gp",
             "type": "gear"
           }
         ],
@@ -2765,7 +2944,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 10 gp",
             "type": "gear"
           },
           {
@@ -2817,7 +2996,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 10 gp",
             "type": "gear"
           }
         ],
@@ -2858,7 +3037,7 @@
             "type": "gear"
           },
           {
-            "name": "purse",
+            "name": "purse containing 20 gp",
             "type": "gear"
           },
           {

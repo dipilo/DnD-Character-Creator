@@ -7,7 +7,7 @@
     "aliases": [],
     "description": "Imported from 5etools data (source EGW).",
     "origin": "imported-json",
-    "importedAt": "2026-11-09T21:44:12.493Z",
+    "importedAt": "2026-12-30T06:43:01.527Z",
     "parser": "5etools-adapter",
     "visibility": "private"
   },
@@ -2012,6 +2012,7 @@
             "source": "Explorer's Guide to Wildemount"
           }
         ],
+        "grantedSpells": [],
         "source": "Explorer's Guide to Wildemount",
         "sourceId": "wildemount",
         "resources": [
@@ -2127,6 +2128,7 @@
             "source": "Explorer's Guide to Wildemount"
           }
         ],
+        "grantedSpells": [],
         "source": "Explorer's Guide to Wildemount",
         "sourceId": "wildemount",
         "resources": [
@@ -2217,7 +2219,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 15 gp",
             "type": "gear"
           }
         ],
@@ -2321,7 +2323,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 10 gp",
             "type": "gear"
           }
         ],
@@ -2424,7 +2426,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 15 gp",
             "type": "gear"
           }
         ],
@@ -2525,7 +2527,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 15 gp",
             "type": "gear"
           },
           {
@@ -2634,7 +2636,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 15 gp",
             "type": "gear"
           }
         ],
@@ -2737,7 +2739,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 10 gp",
             "type": "gear"
           }
         ],
@@ -2836,7 +2838,7 @@
             "type": "tool"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 10 gp",
             "type": "gear"
           }
         ],

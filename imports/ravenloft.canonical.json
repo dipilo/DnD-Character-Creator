@@ -7,7 +7,7 @@
     "aliases": [],
     "description": "Imported from 5etools data (source VRGR).",
     "origin": "imported-json",
-    "importedAt": "2026-11-09T21:44:08.818Z",
+    "importedAt": "2026-12-30T06:42:44.747Z",
     "parser": "5etools-adapter",
     "visibility": "private"
   },
@@ -253,6 +253,12 @@
             "source": "Van Richten's Guide to Ravenloft"
           }
         ],
+        "grantedSpells": [
+          {
+            "name": "Guidance",
+            "level": 3
+          }
+        ],
         "source": "Van Richten's Guide to Ravenloft",
         "sourceId": "ravenloft"
       },
@@ -303,6 +309,39 @@
             "description": "14th-level Undead feature\nYour spirit can become untethered from your physical form. As an action, you can project your spirit from your body. The body you leave behind is unconscious and in a state of suspended animation.\nYour spirit resembles your mortal form in almost every way, replicating your game statistics but not your possessions. Any damage or other effects that apply to your spirit or physical body affects the other. Your spirit can remain outside your body for up to 1 hour or until your concentration is broken (as if concentrating on a spell). When your projection ends, your spirit returns to your body or your body magically teleports to your spirit's space (your choice).\nWhile projecting your spirit, you gain the following benefits:\n• Your spirit and body gain resistance to bludgeoning, piercing, and slashing damage.\n• When you cast a spell of the conjuration or necromancy school, the spell doesn't require verbal or somatic components or material components that lack a gold cost.\n• You have a flying speed equal to your walking speed and can hover. You can move through creatures and objects as if they were 3, but you take 1d10 force damage if you end your turn inside a creature or an object.\n• While you are using your Form of Dread, once during each of your turns when you deal necrotic damage to a creature, you regain hit points equal to half the amount of necrotic damage dealt.\nOnce you use this feature, you can't do so again until you finish a long rest.",
             "level": 14,
             "source": "Van Richten's Guide to Ravenloft"
+          }
+        ],
+        "grantedSpells": [],
+        "expandedSpells": [
+          {
+            "name": "Bane"
+          },
+          {
+            "name": "False Life"
+          },
+          {
+            "name": "Blindness/deafness"
+          },
+          {
+            "name": "Phantasmal Force"
+          },
+          {
+            "name": "Phantom Steed"
+          },
+          {
+            "name": "Speak With Dead"
+          },
+          {
+            "name": "Death Ward"
+          },
+          {
+            "name": "Greater Invisibility"
+          },
+          {
+            "name": "Antilife Shell"
+          },
+          {
+            "name": "Cloudkill"
           }
         ],
         "source": "Van Richten's Guide to Ravenloft",
@@ -536,6 +575,10 @@
           {
             "name": "Evidence from a past case (choose one or roll for a trinket from the Horror Trinkets)",
             "type": "gear"
+          },
+          {
+            "name": "10 gp",
+            "type": "gold"
           }
         ],
         "feature": {

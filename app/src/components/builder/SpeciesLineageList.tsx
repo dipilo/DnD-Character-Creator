@@ -6,6 +6,8 @@ import type { SpeciesLineageNode } from '@/lib/speciesGroups';
 
 interface SpeciesLineageListProps {
   nodes: SpeciesLineageNode[];
+  /** Keyed by node, from `describeLineages`. */
+  descriptions?: Map<string, string>;
   selectedSpeciesId?: string;
   selectedVariantId?: string;
   onSelect: (node: SpeciesLineageNode) => void;
@@ -23,6 +25,7 @@ const isSelected = (node: SpeciesLineageNode, speciesId?: string, variantId?: st
  */
 export function SpeciesLineageList({
   nodes,
+  descriptions,
   selectedSpeciesId,
   selectedVariantId,
   onSelect,
@@ -33,6 +36,7 @@ export function SpeciesLineageList({
       {nodes.map((node) => {
         const branch = node.children.length > 0;
         const selected = isSelected(node, selectedSpeciesId, selectedVariantId);
+        const description = branch ? undefined : descriptions?.get(node.key);
 
         return (
           <Fragment key={node.key}>
@@ -68,11 +72,15 @@ export function SpeciesLineageList({
                   )}
                 </div>
               )}
+              {description && (
+                <p className="line-clamp-3 px-2 pb-1 text-xs text-muted-foreground">{description}</p>
+              )}
             </li>
             {branch && (
               <li className="ml-3 border-l pl-2">
                 <SpeciesLineageList
                   nodes={node.children}
+                  descriptions={descriptions}
                   selectedSpeciesId={selectedSpeciesId}
                   selectedVariantId={selectedVariantId}
                   onSelect={onSelect}

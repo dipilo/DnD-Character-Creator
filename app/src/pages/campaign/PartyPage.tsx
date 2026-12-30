@@ -1,12 +1,13 @@
 // Server state per page: the seat is the server's to state, so a stale list is worse.
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Plus, UserRoundMinus, UserRoundPlus, Users } from 'lucide-react';
+import { Armchair, Plus, UserRoundMinus, UserRoundPlus, Users } from 'lucide-react';
 import { toast } from 'sonner';
-import { listCharacters, parseAllowedSourceIds, removeCampaignCharacter, setCharacterEditConsent, setCharacterSeat } from '@/lib/api';
-import type { CampaignCharacterSummary, CharacterRecordSummary, Player } from '@/lib/api';
-import { DEFAULT_GAME_SYSTEM_ID, getGameSystem, type GameSystemId } from '@/data/gameSystems';
-import { getStoreHolding } from '@/store/documentStores';
+import { parseAllowedSourceIds, removeCampaignCharacter, setCharacterEditConsent, setCharacterSeat } from '@/lib/api';
+import type { CampaignCharacterSummary } from '@/lib/api';
+import { DEFAULT_GAME_SYSTEM_ID, getGameSystem } from '@/data/gameSystems';
+import { AttachCharacterDialog } from '@/components/schedule/AttachCharacterDialog';
+import { ChangeSeatDialog } from '@/components/schedule/ChangeSeatDialog';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,15 +21,6 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCampaignGroups } from '@/hooks/useCampaignGroups';
@@ -37,9 +29,7 @@ import { useAuthStore } from '@/store/authStore';
 import { isCampaignOwner, useCampaignStore } from '@/store/campaignStore';
 import { useCharacterStore } from '@/store/characterStore';
 import { useKobCharacterStore } from '@/store/kobCharacterStore';
-import { playerLabel, useCampaignCharacters, useCampaignId, useRoster } from '@/pages/campaign/useCampaignData';
-
-const UNSEATED = 'unseated';
+import { usableSeats, useCampaignCharacters, useCampaignId, useRoster } from '@/pages/campaign/useCampaignData';
 
 /** Radix rejects an empty item value, so "no group filter" needs a value of its own. */
 const ALL_GROUPS = 'all';
@@ -58,6 +48,7 @@ export function PartyPage() {
 
   const loadMembership = useCampaignStore((state) => state.loadMembership);
   const [attaching, setAttaching] = useState(false);
+  const [reseating, setReseating] = useState<CampaignCharacterSummary | null>(null);
   const [savingConsent, setSavingConsent] = useState(false);
   /** Someone else's character the owner is about to take off the table. */
   const [confirmRemove, setConfirmRemove] = useState<CampaignCharacterSummary | null>(null);
@@ -125,6 +116,7 @@ export function PartyPage() {
   };
 
   const runsCampaign = isCampaignOwner(membership);
+  const seats = usableSeats(players, membership);
   // Only the ask puts the control on screen, but once someone has said yes it stays visible —
   // a consent you cannot find is one you cannot withdraw.
   const consented = Boolean(membership?.character_edit_consent);
@@ -270,6 +262,12 @@ export function PartyPage() {
                   ) : (
                     <span className="text-sm text-muted-foreground">Its player keeps this sheet private.</span>
                   )}
+                  {isOwn && (seats.length > 0 || character.player_id !== null) ? (
+                    <Button size="sm" variant="ghost" className="coarse:min-h-11" onClick={() => setReseating(character)}>
+                      <Armchair className="h-4 w-4" />
+                      Change seat
+                    </Button>
+                  ) : null}
                   {isOwn ? (
                     <Button size="sm" variant="ghost" onClick={() => handleUnseat(character)}>
                       Detach
@@ -306,10 +304,23 @@ export function PartyPage() {
         </AlertDialogContent>
       </AlertDialog>
 
+      {reseating ? (
+        <ChangeSeatDialog
+          campaignId={campaignId}
+          character={reseating}
+          seats={seats}
+          onClose={() => setReseating(null)}
+          onChanged={() => {
+            setReseating(null);
+            reload();
+          }}
+        />
+      ) : null}
+
       <AttachCharacterDialog
         campaignId={campaignId}
         open={attaching}
-        players={players}
+        seats={seats}
         systemId={system.id}
         systemName={system.name}
         defaultPlayerId={membership?.player_id ?? null}
@@ -321,185 +332,6 @@ export function PartyPage() {
         }}
       />
     </div>
-  );
-}
-
-interface AttachCharacterDialogProps {
-  campaignId: number;
-  open: boolean;
-  players: Player[];
-  /** The campaign's game. A table plays one, so only its characters are offered a seat. */
-  systemId: GameSystemId;
-  systemName: string;
-  defaultPlayerId: number | null;
-  alreadyAttached: string[];
-  onOpenChange: (open: boolean) => void;
-  onAttached: () => void;
-}
-
-/** Lists from the server: a character must exist there before it can hold a seat. */
-function AttachCharacterDialog({
-  campaignId,
-  open,
-  players,
-  systemId,
-  systemName,
-  defaultPlayerId,
-  alreadyAttached,
-  onOpenChange,
-  onAttached,
-}: Readonly<AttachCharacterDialogProps>) {
-  // Remounting on each open resets the form; copying props into state in an effect is the shape
-  // CLAUDE.md rules out, and `PlayerEditorDialog` keys its inner form for the same reason.
-  if (!open) return null;
-  return (
-    <AttachCharacterForm
-      campaignId={campaignId}
-      players={players}
-      systemId={systemId}
-      systemName={systemName}
-      defaultPlayerId={defaultPlayerId}
-      alreadyAttached={alreadyAttached}
-      onOpenChange={onOpenChange}
-      onAttached={onAttached}
-    />
-  );
-}
-
-function AttachCharacterForm({
-  campaignId,
-  players,
-  systemId,
-  systemName,
-  defaultPlayerId,
-  alreadyAttached,
-  onOpenChange,
-  onAttached,
-}: Readonly<Omit<AttachCharacterDialogProps, 'open'>>) {
-  const [mine, setMine] = useState<CharacterRecordSummary[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [characterId, setCharacterId] = useState<string>('');
-  const [playerId, setPlayerId] = useState<string>(defaultPlayerId ? String(defaultPlayerId) : UNSEATED);
-  const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    listCharacters()
-      .then((characters) => {
-        if (!cancelled) setMine(characters);
-      })
-      .catch((e: unknown) => {
-        if (cancelled) return;
-        setMine([]);
-        setError(e instanceof Error ? e.message : 'Could not load your characters.');
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const attached = new Set(alreadyAttached);
-  // The system comes from whichever local cache holds the id; an unknown id is offered.
-  const available = (mine ?? []).filter((character) => {
-    if (attached.has(character.id)) return false;
-    const holder = getStoreHolding(character.id);
-    return !holder || holder.systemId === systemId;
-  });
-
-  const handleAttach = async () => {
-    if (!characterId) return;
-    setSaving(true);
-    try {
-      await setCharacterSeat(characterId, {
-        campaign_id: campaignId,
-        player_id: playerId === UNSEATED ? null : Number(playerId),
-      });
-      toast.success('Character attached to this campaign');
-      onAttached();
-    } catch (e) {
-      toast.error('Could not attach that character', { description: e instanceof Error ? e.message : undefined });
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  let body;
-  if (mine === null) {
-    body = (
-      <output className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Spinner className="size-4" />
-        Loading your characters...
-      </output>
-    );
-  } else if (available.length === 0) {
-    body = (
-      <p className="text-sm text-muted-foreground">
-        {error ?? `Every ${systemName} character you have synced is already at this table. Characters have to sync before they can take a seat.`}
-      </p>
-    );
-  } else {
-    body = (
-      <div className="space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor="attach-character">Character</Label>
-          <Select value={characterId} onValueChange={setCharacterId}>
-            <SelectTrigger id="attach-character">
-              <SelectValue placeholder="Choose one of your characters" />
-            </SelectTrigger>
-            <SelectContent>
-              {available.map((character) => (
-                <SelectItem key={character.id} value={character.id}>
-                  {character.name ?? 'Unnamed character'}
-                  {character.summary ? ` — ${character.summary}` : ''}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="attach-seat">Seat</Label>
-          <Select value={playerId} onValueChange={setPlayerId}>
-            <SelectTrigger id="attach-seat">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={UNSEATED}>No seat — just at the table</SelectItem>
-              {players.map((player) => (
-                <SelectItem key={player.id} value={String(player.id)}>
-                  {playerLabel(player)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <p className="text-xs text-muted-foreground">
-            The roster entry whose availability the scheduler tracks. You can use one you hold, or
-            any of them if you run the campaign.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Attach a character</DialogTitle>
-          <DialogDescription>
-            The campaign's members will be able to read the sheet. Detaching takes it back out
-            of view.
-          </DialogDescription>
-        </DialogHeader>
-        {body}
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button onClick={handleAttach} disabled={!characterId || saving}>
-            {saving ? 'Attaching...' : 'Attach'}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
   );
 }
 

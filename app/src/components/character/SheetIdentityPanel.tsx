@@ -1,4 +1,5 @@
 // Hands a patch back through the one optional `onChange`, like every sheet panel.
+import { AlignmentSelect } from '@/components/character/AlignmentSelect';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -16,6 +17,8 @@ const FIELDS: ReadonlyArray<{ field: PersonalityField; label: string }> = [
   { field: 'backstory', label: 'Backstory' },
 ];
 
+const LABEL_CLASS = 'text-xs uppercase tracking-wide text-muted-foreground';
+
 const EMPTY = { traits: '', ideals: '', bonds: '', flaws: '' };
 
 export function SheetIdentityPanel({
@@ -25,7 +28,7 @@ export function SheetIdentityPanel({
   const personality = character.personality;
   const written = FIELDS.filter(({ field }) => (personality?.[field] ?? '').trim().length > 0);
 
-  if (!onChange && written.length === 0 && !character.notes) {
+  if (!onChange && written.length === 0 && !character.notes && !character.alignment) {
     return null;
   }
 
@@ -39,9 +42,23 @@ export function SheetIdentityPanel({
         <CardTitle className="text-base">Character</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
+        {onChange ? (
+          <AlignmentSelect
+            id="identity-alignment"
+            value={character.alignment}
+            labelClassName={LABEL_CLASS}
+            onChange={(alignment) => onChange({ alignment })}
+          />
+        ) : null}
+        {!onChange && character.alignment ? (
+          <div>
+            <p className={LABEL_CLASS}>Alignment</p>
+            <p className="mt-1 text-sm">{character.alignment}</p>
+          </div>
+        ) : null}
         {(onChange ? FIELDS : written).map(({ field, label }) => (
           <div key={field}>
-            <Label htmlFor={`identity-${field}`} className="text-xs uppercase tracking-wide text-muted-foreground">
+            <Label htmlFor={`identity-${field}`} className={LABEL_CLASS}>
               {label}
             </Label>
             {onChange ? (
@@ -60,7 +77,7 @@ export function SheetIdentityPanel({
 
         {onChange || character.notes ? (
         <div>
-          <Label htmlFor="identity-notes" className="text-xs uppercase tracking-wide text-muted-foreground">
+          <Label htmlFor="identity-notes" className={LABEL_CLASS}>
             Notes
           </Label>
           {onChange ? (

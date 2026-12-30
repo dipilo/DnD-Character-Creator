@@ -7,7 +7,7 @@
     "aliases": [],
     "description": "Imported from 5etools data (source XPHB).",
     "origin": "imported-json",
-    "importedAt": "2026-11-09T21:44:15.387Z",
+    "importedAt": "2026-12-30T06:42:38.385Z",
     "parser": "5etools-adapter",
     "visibility": "private"
   },
@@ -122,7 +122,7 @@
       {
         "id": "phb-2024-dragonborn-black",
         "name": "Dragonborn (Black)",
-        "description": "Born of dragons, as their name proclaims, the dragonborn walk proudly through a world that greets them with fearful incomprehension. Shaped by draconic gods or the dragons themselves, dragonborn originally hatched from dragon eggs as a unique race, combining the best attributes of dragons and humanoids. Some dragonborn are faithful servants to true dragons, others form the ranks of soldiers in great wars, and still others find themselves adrift, with no clear calling in life.",
+        "description": "The ancestors of dragonborn hatched from the eggs of chromatic and metallic dragons. One story holds that these eggs were blessed by the dragon gods Bahamut and Tiamat, who wanted to populate the multiverse with people created in their image. Another story claims that dragons created the first dragonborn without the gods' blessings.",
         "size": "Medium",
         "speed": 30,
         "abilityScoreIncreases": [],
@@ -163,7 +163,7 @@
       {
         "id": "phb-2024-dragonborn-blue",
         "name": "Dragonborn (Blue)",
-        "description": "Born of dragons, as their name proclaims, the dragonborn walk proudly through a world that greets them with fearful incomprehension. Shaped by draconic gods or the dragons themselves, dragonborn originally hatched from dragon eggs as a unique race, combining the best attributes of dragons and humanoids. Some dragonborn are faithful servants to true dragons, others form the ranks of soldiers in great wars, and still others find themselves adrift, with no clear calling in life.",
+        "description": "The ancestors of dragonborn hatched from the eggs of chromatic and metallic dragons. One story holds that these eggs were blessed by the dragon gods Bahamut and Tiamat, who wanted to populate the multiverse with people created in their image. Another story claims that dragons created the first dragonborn without the gods' blessings.",
         "size": "Medium",
         "speed": 30,
         "abilityScoreIncreases": [],
@@ -204,7 +204,7 @@
       {
         "id": "phb-2024-dragonborn-brass",
         "name": "Dragonborn (Brass)",
-        "description": "Born of dragons, as their name proclaims, the dragonborn walk proudly through a world that greets them with fearful incomprehension. Shaped by draconic gods or the dragons themselves, dragonborn originally hatched from dragon eggs as a unique race, combining the best attributes of dragons and humanoids. Some dragonborn are faithful servants to true dragons, others form the ranks of soldiers in great wars, and still others find themselves adrift, with no clear calling in life.",
+        "description": "The ancestors of dragonborn hatched from the eggs of chromatic and metallic dragons. One story holds that these eggs were blessed by the dragon gods Bahamut and Tiamat, who wanted to populate the multiverse with people created in their image. Another story claims that dragons created the first dragonborn without the gods' blessings.",
         "size": "Medium",
         "speed": 30,
         "abilityScoreIncreases": [],
@@ -245,7 +245,7 @@
       {
         "id": "phb-2024-dragonborn-bronze",
         "name": "Dragonborn (Bronze)",
-        "description": "Born of dragons, as their name proclaims, the dragonborn walk proudly through a world that greets them with fearful incomprehension. Shaped by draconic gods or the dragons themselves, dragonborn originally hatched from dragon eggs as a unique race, combining the best attributes of dragons and humanoids. Some dragonborn are faithful servants to true dragons, others form the ranks of soldiers in great wars, and still others find themselves adrift, with no clear calling in life.",
+        "description": "The ancestors of dragonborn hatched from the eggs of chromatic and metallic dragons. One story holds that these eggs were blessed by the dragon gods Bahamut and Tiamat, who wanted to populate the multiverse with people created in their image. Another story claims that dragons created the first dragonborn without the gods' blessings.",
         "size": "Medium",
         "speed": 30,
         "abilityScoreIncreases": [],
@@ -286,7 +286,7 @@
       {
         "id": "phb-2024-dragonborn-copper",
         "name": "Dragonborn (Copper)",
-        "description": "Born of dragons, as their name proclaims, the dragonborn walk proudly through a world that greets them with fearful incomprehension. Shaped by draconic gods or the dragons themselves, dragonborn originally hatched from dragon eggs as a unique race, combining the best attributes of dragons and humanoids. Some dragonborn are faithful servants to true dragons, others form the ranks of soldiers in great wars, and still others find themselves adrift, with no clear calling in life.",
+        "description": "The ancestors of dragonborn hatched from the eggs of chromatic and metallic dragons. One story holds that these eggs were blessed by the dragon gods Bahamut and Tiamat, who wanted to populate the multiverse with people created in their image. Another story claims that dragons created the first dragonborn without the gods' blessings.",
         "size": "Medium",
         "speed": 30,
         "abilityScoreIncreases": [],
@@ -327,7 +327,7 @@
       {
         "id": "phb-2024-dragonborn-gold",
         "name": "Dragonborn (Gold)",
-        "description": "Born of dragons, as their name proclaims, the dragonborn walk proudly through a world that greets them with fearful incomprehension. Shaped by draconic gods or the dragons themselves, dragonborn originally hatched from dragon eggs as a unique race, combining the best attributes of dragons and humanoids. Some dragonborn are faithful servants to true dragons, others form the ranks of soldiers in great wars, and still others find themselves adrift, with no clear calling in life.",
+        "description": "The ancestors of dragonborn hatched from the eggs of chromatic and metallic dragons. One story holds that these eggs were blessed by the dragon gods Bahamut and Tiamat, who wanted to populate the multiverse with people created in their image. Another story claims that dragons created the first dragonborn without the gods' blessings.",
         "size": "Medium",
         "speed": 30,
         "abilityScoreIncreases": [],
@@ -368,7 +368,7 @@
       {
         "id": "phb-2024-dragonborn-green",
         "name": "Dragonborn (Green)",
-        "description": "Born of dragons, as their name proclaims, the dragonborn walk proudly through a world that greets them with fearful incomprehension. Shaped by draconic gods or the dragons themselves, dragonborn originally hatched from dragon eggs as a unique race, combining the best attributes of dragons and humanoids. Some dragonborn are faithful servants to true dragons, others form the ranks of soldiers in great wars, and still others find themselves adrift, with no clear calling in life.",
+        "description": "The ancestors of dragonborn hatched from the eggs of chromatic and metallic dragons. One story holds that these eggs were blessed by the dragon gods Bahamut and Tiamat, who wanted to populate the multiverse with people created in their image. Another story claims that dragons created the first dragonborn without the gods' blessings.",
         "size": "Medium",
         "speed": 30,
         "abilityScoreIncreases": [],
@@ -409,7 +409,7 @@
       {
         "id": "phb-2024-dragonborn-red",
         "name": "Dragonborn (Red)",
-        "description": "Born of dragons, as their name proclaims, the dragonborn walk proudly through a world that greets them with fearful incomprehension. Shaped by draconic gods or the dragons themselves, dragonborn originally hatched from dragon eggs as a unique race, combining the best attributes of dragons and humanoids. Some dragonborn are faithful servants to true dragons, others form the ranks of soldiers in great wars, and still others find themselves adrift, with no clear calling in life.",
+        "description": "The ancestors of dragonborn hatched from the eggs of chromatic and metallic dragons. One story holds that these eggs were blessed by the dragon gods Bahamut and Tiamat, who wanted to populate the multiverse with people created in their image. Another story claims that dragons created the first dragonborn without the gods' blessings.",
         "size": "Medium",
         "speed": 30,
         "abilityScoreIncreases": [],
@@ -450,7 +450,7 @@
       {
         "id": "phb-2024-dragonborn-silver",
         "name": "Dragonborn (Silver)",
-        "description": "Born of dragons, as their name proclaims, the dragonborn walk proudly through a world that greets them with fearful incomprehension. Shaped by draconic gods or the dragons themselves, dragonborn originally hatched from dragon eggs as a unique race, combining the best attributes of dragons and humanoids. Some dragonborn are faithful servants to true dragons, others form the ranks of soldiers in great wars, and still others find themselves adrift, with no clear calling in life.",
+        "description": "The ancestors of dragonborn hatched from the eggs of chromatic and metallic dragons. One story holds that these eggs were blessed by the dragon gods Bahamut and Tiamat, who wanted to populate the multiverse with people created in their image. Another story claims that dragons created the first dragonborn without the gods' blessings.",
         "size": "Medium",
         "speed": 30,
         "abilityScoreIncreases": [],
@@ -491,7 +491,7 @@
       {
         "id": "phb-2024-dragonborn-white",
         "name": "Dragonborn (White)",
-        "description": "Born of dragons, as their name proclaims, the dragonborn walk proudly through a world that greets them with fearful incomprehension. Shaped by draconic gods or the dragons themselves, dragonborn originally hatched from dragon eggs as a unique race, combining the best attributes of dragons and humanoids. Some dragonborn are faithful servants to true dragons, others form the ranks of soldiers in great wars, and still others find themselves adrift, with no clear calling in life.",
+        "description": "The ancestors of dragonborn hatched from the eggs of chromatic and metallic dragons. One story holds that these eggs were blessed by the dragon gods Bahamut and Tiamat, who wanted to populate the multiverse with people created in their image. Another story claims that dragons created the first dragonborn without the gods' blessings.",
         "size": "Medium",
         "speed": 30,
         "abilityScoreIncreases": [],
@@ -670,8 +670,8 @@
       },
       {
         "id": "phb-2024-elf-drow-lineage",
-        "name": "Elf; Drow Lineage",
-        "description": "Elf; Drow Lineage from Player's Handbook (2024).",
+        "name": "Elf (Drow Lineage)",
+        "description": "Created by the god Corellon, the first elves could change their forms at will. They lost this ability when Corellon cursed them for plotting with the deity Lolth, who tried and failed to usurp Corellon's dominion. When Lolth was cast into the Abyss, most elves renounced her and earned Corellon's forgiveness, but that which Corellon had taken from them was lost forever.",
         "size": "Medium",
         "speed": 30,
         "abilityScoreIncreases": [],
@@ -740,8 +740,8 @@
       },
       {
         "id": "phb-2024-elf-high-elf-lineage",
-        "name": "Elf; High Elf Lineage",
-        "description": "Elf; High Elf Lineage from Player's Handbook (2024).",
+        "name": "Elf (High Elf Lineage)",
+        "description": "Created by the god Corellon, the first elves could change their forms at will. They lost this ability when Corellon cursed them for plotting with the deity Lolth, who tried and failed to usurp Corellon's dominion. When Lolth was cast into the Abyss, most elves renounced her and earned Corellon's forgiveness, but that which Corellon had taken from them was lost forever.",
         "size": "Medium",
         "speed": 30,
         "abilityScoreIncreases": [],
@@ -810,8 +810,8 @@
       },
       {
         "id": "phb-2024-elf-wood-elf-lineage",
-        "name": "Elf; Wood Elf Lineage",
-        "description": "Elf; Wood Elf Lineage from Player's Handbook (2024).",
+        "name": "Elf (Wood Elf Lineage)",
+        "description": "Created by the god Corellon, the first elves could change their forms at will. They lost this ability when Corellon cursed them for plotting with the deity Lolth, who tried and failed to usurp Corellon's dominion. When Lolth was cast into the Abyss, most elves renounced her and earned Corellon's forgiveness, but that which Corellon had taken from them was lost forever.",
         "size": "Medium",
         "speed": 35,
         "abilityScoreIncreases": [],
@@ -914,8 +914,8 @@
       },
       {
         "id": "phb-2024-gnome-forest-gnome-lineage",
-        "name": "Gnome; Forest Gnome Lineage",
-        "description": "Gnome; Forest Gnome Lineage from Player's Handbook (2024).",
+        "name": "Gnome (Forest Gnome Lineage)",
+        "description": "Gnomes are magical folk created by gods of invention, illusions, and life underground. The earliest gnomes were seldom seen by other folk due to the gnomes' secretive nature and their propensity for living in forests and burrows. What they lacked in size, they made up for in cleverness.",
         "size": "Small",
         "speed": 30,
         "abilityScoreIncreases": [],
@@ -959,8 +959,8 @@
       },
       {
         "id": "phb-2024-gnome-rock-gnome-lineage",
-        "name": "Gnome; Rock Gnome Lineage",
-        "description": "Gnome; Rock Gnome Lineage from Player's Handbook (2024).",
+        "name": "Gnome (Rock Gnome Lineage)",
+        "description": "Gnomes are magical folk created by gods of invention, illusions, and life underground. The earliest gnomes were seldom seen by other folk due to the gnomes' secretive nature and their propensity for living in forests and burrows. What they lacked in size, they made up for in cleverness.",
         "size": "Small",
         "speed": 30,
         "abilityScoreIncreases": [],
@@ -1037,8 +1037,8 @@
       },
       {
         "id": "phb-2024-goliath-cloud-giant-ancestry",
-        "name": "Goliath; Cloud Giant Ancestry",
-        "description": "Goliath; Cloud Giant Ancestry from Player's Handbook (2024).",
+        "name": "Goliath (Cloud Giant Ancestry)",
+        "description": "Towering over most folk, goliaths are distant descendants of giants. Each goliath bears the favors of the first giants—favors that manifest in various supernatural boons, including the ability to quickly grow and temporarily approach the height of goliaths' gigantic kin.\nGoliaths have physical characteristics that are reminiscent of the giants in their family lines.",
         "size": "Medium",
         "speed": 35,
         "abilityScoreIncreases": [],
@@ -1071,8 +1071,8 @@
       },
       {
         "id": "phb-2024-goliath-fire-giant-ancestry",
-        "name": "Goliath; Fire Giant Ancestry",
-        "description": "Goliath; Fire Giant Ancestry from Player's Handbook (2024).",
+        "name": "Goliath (Fire Giant Ancestry)",
+        "description": "Towering over most folk, goliaths are distant descendants of giants. Each goliath bears the favors of the first giants—favors that manifest in various supernatural boons, including the ability to quickly grow and temporarily approach the height of goliaths' gigantic kin.\nGoliaths have physical characteristics that are reminiscent of the giants in their family lines.",
         "size": "Medium",
         "speed": 35,
         "abilityScoreIncreases": [],
@@ -1105,8 +1105,8 @@
       },
       {
         "id": "phb-2024-goliath-frost-giant-ancestry",
-        "name": "Goliath; Frost Giant Ancestry",
-        "description": "Goliath; Frost Giant Ancestry from Player's Handbook (2024).",
+        "name": "Goliath (Frost Giant Ancestry)",
+        "description": "Towering over most folk, goliaths are distant descendants of giants. Each goliath bears the favors of the first giants—favors that manifest in various supernatural boons, including the ability to quickly grow and temporarily approach the height of goliaths' gigantic kin.\nGoliaths have physical characteristics that are reminiscent of the giants in their family lines.",
         "size": "Medium",
         "speed": 35,
         "abilityScoreIncreases": [],
@@ -1139,8 +1139,8 @@
       },
       {
         "id": "phb-2024-goliath-hill-giant-ancestry",
-        "name": "Goliath; Hill Giant Ancestry",
-        "description": "Goliath; Hill Giant Ancestry from Player's Handbook (2024).",
+        "name": "Goliath (Hill Giant Ancestry)",
+        "description": "Towering over most folk, goliaths are distant descendants of giants. Each goliath bears the favors of the first giants—favors that manifest in various supernatural boons, including the ability to quickly grow and temporarily approach the height of goliaths' gigantic kin.\nGoliaths have physical characteristics that are reminiscent of the giants in their family lines.",
         "size": "Medium",
         "speed": 35,
         "abilityScoreIncreases": [],
@@ -1173,8 +1173,8 @@
       },
       {
         "id": "phb-2024-goliath-stone-giant-ancestry",
-        "name": "Goliath; Stone Giant Ancestry",
-        "description": "Goliath; Stone Giant Ancestry from Player's Handbook (2024).",
+        "name": "Goliath (Stone Giant Ancestry)",
+        "description": "Towering over most folk, goliaths are distant descendants of giants. Each goliath bears the favors of the first giants—favors that manifest in various supernatural boons, including the ability to quickly grow and temporarily approach the height of goliaths' gigantic kin.\nGoliaths have physical characteristics that are reminiscent of the giants in their family lines.",
         "size": "Medium",
         "speed": 35,
         "abilityScoreIncreases": [],
@@ -1207,8 +1207,8 @@
       },
       {
         "id": "phb-2024-goliath-storm-giant-ancestry",
-        "name": "Goliath; Storm Giant Ancestry",
-        "description": "Goliath; Storm Giant Ancestry from Player's Handbook (2024).",
+        "name": "Goliath (Storm Giant Ancestry)",
+        "description": "Towering over most folk, goliaths are distant descendants of giants. Each goliath bears the favors of the first giants—favors that manifest in various supernatural boons, including the ability to quickly grow and temporarily approach the height of goliaths' gigantic kin.\nGoliaths have physical characteristics that are reminiscent of the giants in their family lines.",
         "size": "Medium",
         "speed": 35,
         "abilityScoreIncreases": [],
@@ -1454,8 +1454,8 @@
       },
       {
         "id": "phb-2024-tiefling-abyssal-legacy",
-        "name": "Tiefling; Abyssal Legacy",
-        "description": "Tiefling; Abyssal Legacy from Player's Handbook (2024).",
+        "name": "Tiefling (Abyssal Legacy)",
+        "description": "Tieflings are either born in the Lower Planes or have fiendish ancestors who originated there. A tiefling (pronounced TEE-fling) is linked by blood to a devil, a demon, or some other Fiend. This connection to the Lower Planes is the tiefling's fiendish legacy, which comes with the promise of power yet has no effect on the tiefling's moral outlook.",
         "size": "Small",
         "sizeOptions": [
           "Small",
@@ -1512,8 +1512,8 @@
       },
       {
         "id": "phb-2024-tiefling-chthonic-legacy",
-        "name": "Tiefling; Chthonic Legacy",
-        "description": "Tiefling; Chthonic Legacy from Player's Handbook (2024).",
+        "name": "Tiefling (Chthonic Legacy)",
+        "description": "Tieflings are either born in the Lower Planes or have fiendish ancestors who originated there. A tiefling (pronounced TEE-fling) is linked by blood to a devil, a demon, or some other Fiend. This connection to the Lower Planes is the tiefling's fiendish legacy, which comes with the promise of power yet has no effect on the tiefling's moral outlook.",
         "size": "Small",
         "sizeOptions": [
           "Small",
@@ -1570,8 +1570,8 @@
       },
       {
         "id": "phb-2024-tiefling-infernal-legacy",
-        "name": "Tiefling; Infernal Legacy",
-        "description": "Tiefling; Infernal Legacy from Player's Handbook (2024).",
+        "name": "Tiefling (Infernal Legacy)",
+        "description": "Tieflings are either born in the Lower Planes or have fiendish ancestors who originated there. A tiefling (pronounced TEE-fling) is linked by blood to a devil, a demon, or some other Fiend. This connection to the Lower Planes is the tiefling's fiendish legacy, which comes with the promise of power yet has no effect on the tiefling's moral outlook.",
         "size": "Small",
         "sizeOptions": [
           "Small",
@@ -1889,6 +1889,10 @@
               "name": "Greataxe",
               "type": "weapon",
               "contents": [
+                {
+                  "name": "Greataxe",
+                  "type": "weapon"
+                },
                 {
                   "name": "Handaxe",
                   "type": "weapon",
@@ -2418,6 +2422,10 @@
               "name": "Leather Armor",
               "type": "armor",
               "contents": [
+                {
+                  "name": "Leather Armor",
+                  "type": "armor"
+                },
                 {
                   "name": "Dagger",
                   "type": "weapon",
@@ -2970,6 +2978,10 @@
               "type": "armor",
               "contents": [
                 {
+                  "name": "Chain Shirt",
+                  "type": "armor"
+                },
+                {
                   "name": "Shield",
                   "type": "armor"
                 },
@@ -2986,7 +2998,7 @@
                   "type": "pack"
                 },
                 {
-                  "name": "70 gp",
+                  "name": "7 gp",
                   "type": "gold"
                 }
               ]
@@ -3514,6 +3526,10 @@
               "type": "armor",
               "contents": [
                 {
+                  "name": "Leather Armor",
+                  "type": "armor"
+                },
+                {
                   "name": "Shield",
                   "type": "armor"
                 },
@@ -3882,6 +3898,10 @@
               "type": "armor",
               "contents": [
                 {
+                  "name": "Chain Mail",
+                  "type": "armor"
+                },
+                {
                   "name": "Greatsword",
                   "type": "weapon"
                 },
@@ -3908,6 +3928,10 @@
               "name": "Studded Leather Armor",
               "type": "armor",
               "contents": [
+                {
+                  "name": "Studded Leather Armor",
+                  "type": "armor"
+                },
                 {
                   "name": "Scimitar",
                   "type": "weapon"
@@ -4270,6 +4294,10 @@
               "name": "Spear",
               "type": "weapon",
               "contents": [
+                {
+                  "name": "Spear",
+                  "type": "weapon"
+                },
                 {
                   "name": "Dagger",
                   "type": "weapon",
@@ -4712,6 +4740,10 @@
               "name": "Chain Mail",
               "type": "armor",
               "contents": [
+                {
+                  "name": "Chain Mail",
+                  "type": "armor"
+                },
                 {
                   "name": "Shield",
                   "type": "armor"
@@ -5238,6 +5270,10 @@
               "type": "armor",
               "contents": [
                 {
+                  "name": "Studded Leather Armor",
+                  "type": "armor"
+                },
+                {
                   "name": "Scimitar",
                   "type": "weapon"
                 },
@@ -5558,6 +5594,10 @@
               "name": "Leather Armor",
               "type": "armor",
               "contents": [
+                {
+                  "name": "Leather Armor",
+                  "type": "armor"
+                },
                 {
                   "name": "Dagger",
                   "type": "weapon",
@@ -6208,6 +6248,10 @@
               "name": "Spear",
               "type": "weapon",
               "contents": [
+                {
+                  "name": "Spear",
+                  "type": "weapon"
+                },
                 {
                   "name": "Dagger",
                   "type": "weapon",
@@ -7059,6 +7103,10 @@
               "type": "armor",
               "contents": [
                 {
+                  "name": "Leather Armor",
+                  "type": "armor"
+                },
+                {
                   "name": "Sickle",
                   "type": "weapon"
                 },
@@ -7539,8 +7587,12 @@
             {
               "name": "Dagger",
               "type": "weapon",
-              "count": 2,
               "contents": [
+                {
+                  "name": "Dagger",
+                  "type": "weapon",
+                  "count": 2
+                },
                 {
                   "name": "Quarterstaff",
                   "type": "weapon"
@@ -7726,6 +7778,20 @@
             "description": "Whenever you activate your Rage, you gain one of the following options of your choice.\nFalcon. While your Rage is active, you have a Fly Speed equal to your Speed if you aren't wearing any armor.\nLion. While your Rage is active, any of your enemies within 5 feet of you have Disadvantage on attack rolls against targets other than you or another Barbarian who has this option active.\nRam. While your Rage is active, you can cause a Large or smaller creature to have the Prone condition when you hit it with a melee attack.",
             "level": 14,
             "source": "Player's Handbook (2024)"
+          }
+        ],
+        "grantedSpells": [
+          {
+            "name": "Beast Sense",
+            "level": 3
+          },
+          {
+            "name": "Speak With Animals",
+            "level": 3
+          },
+          {
+            "name": "Commune With Nature",
+            "level": 10
           }
         ],
         "source": "Player's Handbook (2024)",
@@ -8001,6 +8067,20 @@
             "source": "Player's Handbook (2024)"
           }
         ],
+        "grantedSpells": [
+          {
+            "name": "Charm Person",
+            "level": 3
+          },
+          {
+            "name": "Mirror Image",
+            "level": 3
+          },
+          {
+            "name": "Command",
+            "level": 6
+          }
+        ],
         "source": "Player's Handbook (2024)",
         "sourceId": "phb-2024",
         "resources": [
@@ -8104,6 +8184,25 @@
             "source": "Player's Handbook (2024)"
           }
         ],
+        "grantedSpells": [],
+        "spellChoices": [
+          {
+            "id": "phb-2024-bard-college-of-lore-spell-choice-0",
+            "level": 6,
+            "spellLevels": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "classes": [
+              "Cleric",
+              "Druid",
+              "Wizard"
+            ],
+            "count": 2
+          }
+        ],
         "source": "Player's Handbook (2024)",
         "sourceId": "phb-2024"
       },
@@ -8201,6 +8300,48 @@
             "source": "Player's Handbook (2024)"
           }
         ],
+        "grantedSpells": [
+          {
+            "name": "Aid",
+            "level": 3
+          },
+          {
+            "name": "Bless",
+            "level": 3
+          },
+          {
+            "name": "Cure Wounds",
+            "level": 3
+          },
+          {
+            "name": "Lesser Restoration",
+            "level": 3
+          },
+          {
+            "name": "Mass Healing Word",
+            "level": 5
+          },
+          {
+            "name": "Revivify",
+            "level": 5
+          },
+          {
+            "name": "Aura Of Life",
+            "level": 7
+          },
+          {
+            "name": "Death Ward",
+            "level": 7
+          },
+          {
+            "name": "Greater Restoration",
+            "level": 9
+          },
+          {
+            "name": "Mass Cure Wounds",
+            "level": 9
+          }
+        ],
         "source": "Player's Handbook (2024)",
         "sourceId": "phb-2024"
       },
@@ -8251,6 +8392,48 @@
             "description": "As a Magic action, you cause yourself to emit an aura of sunlight that lasts for 1 minute or until you dismiss it (no action required). You emit Bright Light in a 60-foot radius and Dim Light for an additional 30 feet. Your enemies in the Bright Light have Disadvantage on saving throws against your Radiance of the Dawn and any spell that deals Fire or Radiant damage.\nYou can use this feature a number of times equal to your Wisdom modifier (minimum of once), and you regain all expended uses when you finish a Long Rest.",
             "level": 17,
             "source": "Player's Handbook (2024)"
+          }
+        ],
+        "grantedSpells": [
+          {
+            "name": "Burning Hands",
+            "level": 3
+          },
+          {
+            "name": "Faerie Fire",
+            "level": 3
+          },
+          {
+            "name": "Scorching Ray",
+            "level": 3
+          },
+          {
+            "name": "See Invisibility",
+            "level": 3
+          },
+          {
+            "name": "Daylight",
+            "level": 5
+          },
+          {
+            "name": "Fireball",
+            "level": 5
+          },
+          {
+            "name": "Arcane Eye",
+            "level": 7
+          },
+          {
+            "name": "Wall Of Fire",
+            "level": 7
+          },
+          {
+            "name": "Flame Strike",
+            "level": 9
+          },
+          {
+            "name": "Scrying",
+            "level": 9
           }
         ],
         "source": "Player's Handbook (2024)",
@@ -8373,6 +8556,48 @@
             "source": "Player's Handbook (2024)"
           }
         ],
+        "grantedSpells": [
+          {
+            "name": "Charm Person",
+            "level": 3
+          },
+          {
+            "name": "Disguise Self",
+            "level": 3
+          },
+          {
+            "name": "Invisibility",
+            "level": 3
+          },
+          {
+            "name": "Pass Without Trace",
+            "level": 3
+          },
+          {
+            "name": "Hypnotic Pattern",
+            "level": 5
+          },
+          {
+            "name": "Nondetection",
+            "level": 5
+          },
+          {
+            "name": "Confusion",
+            "level": 7
+          },
+          {
+            "name": "Dimension Door",
+            "level": 7
+          },
+          {
+            "name": "Dominate Person",
+            "level": 9
+          },
+          {
+            "name": "Modify Memory",
+            "level": 9
+          }
+        ],
         "source": "Player's Handbook (2024)",
         "sourceId": "phb-2024"
       },
@@ -8423,6 +8648,48 @@
             "description": "You gain Resistance to Bludgeoning, Piercing, and Slashing damage.",
             "level": 17,
             "source": "Player's Handbook (2024)"
+          }
+        ],
+        "grantedSpells": [
+          {
+            "name": "Guiding Bolt",
+            "level": 3
+          },
+          {
+            "name": "Magic Weapon",
+            "level": 3
+          },
+          {
+            "name": "Shield Of Faith",
+            "level": 3
+          },
+          {
+            "name": "Spiritual Weapon",
+            "level": 3
+          },
+          {
+            "name": "Crusader's Mantle",
+            "level": 5
+          },
+          {
+            "name": "Spirit Guardians",
+            "level": 5
+          },
+          {
+            "name": "Fire Shield",
+            "level": 7
+          },
+          {
+            "name": "Freedom Of Movement",
+            "level": 7
+          },
+          {
+            "name": "Hold Monster",
+            "level": 9
+          },
+          {
+            "name": "Steel Wind Strike",
+            "level": 9
           }
         ],
         "source": "Player's Handbook (2024)",
@@ -8512,6 +8779,128 @@
             "source": "Player's Handbook (2024)"
           }
         ],
+        "grantedSpells": [
+          {
+            "name": "Blur",
+            "level": 3,
+            "option": "Arid Land"
+          },
+          {
+            "name": "Burning Hands",
+            "level": 3,
+            "option": "Arid Land"
+          },
+          {
+            "name": "Fire Bolt",
+            "level": 3,
+            "option": "Arid Land"
+          },
+          {
+            "name": "Fireball",
+            "level": 5,
+            "option": "Arid Land"
+          },
+          {
+            "name": "Blight",
+            "level": 7,
+            "option": "Arid Land"
+          },
+          {
+            "name": "Wall Of Stone",
+            "level": 9,
+            "option": "Arid Land"
+          },
+          {
+            "name": "Fog Cloud",
+            "level": 3,
+            "option": "Polar Land"
+          },
+          {
+            "name": "Hold Person",
+            "level": 3,
+            "option": "Polar Land"
+          },
+          {
+            "name": "Ray Of Frost",
+            "level": 3,
+            "option": "Polar Land"
+          },
+          {
+            "name": "Sleet Storm",
+            "level": 5,
+            "option": "Polar Land"
+          },
+          {
+            "name": "Ice Storm",
+            "level": 7,
+            "option": "Polar Land"
+          },
+          {
+            "name": "Cone Of Cold",
+            "level": 9,
+            "option": "Polar Land"
+          },
+          {
+            "name": "Misty Step",
+            "level": 3,
+            "option": "Temperate Land"
+          },
+          {
+            "name": "Shocking Grasp",
+            "level": 3,
+            "option": "Temperate Land"
+          },
+          {
+            "name": "Sleep",
+            "level": 3,
+            "option": "Temperate Land"
+          },
+          {
+            "name": "Lightning Bolt",
+            "level": 5,
+            "option": "Temperate Land"
+          },
+          {
+            "name": "Freedom Of Movement",
+            "level": 7,
+            "option": "Temperate Land"
+          },
+          {
+            "name": "Tree Stride",
+            "level": 9,
+            "option": "Temperate Land"
+          },
+          {
+            "name": "Acid Splash",
+            "level": 3,
+            "option": "Tropical Land"
+          },
+          {
+            "name": "Ray Of Sickness",
+            "level": 3,
+            "option": "Tropical Land"
+          },
+          {
+            "name": "Web",
+            "level": 3,
+            "option": "Tropical Land"
+          },
+          {
+            "name": "Stinking Cloud",
+            "level": 5,
+            "option": "Tropical Land"
+          },
+          {
+            "name": "Polymorph",
+            "level": 7,
+            "option": "Tropical Land"
+          },
+          {
+            "name": "Insect Plague",
+            "level": 9,
+            "option": "Tropical Land"
+          }
+        ],
         "source": "Player's Handbook (2024)",
         "sourceId": "phb-2024"
       },
@@ -8562,6 +8951,32 @@
             "description": "The power of the moon suffuses you, granting you the following benefits.\nImproved Lunar Radiance. Once per turn, you can deal an extra 2d10 Radiant damage to a target you hit with a Wild Shape form's attack.\nShared Moonlight. Whenever you use Moonlight Step, you can also teleport one willing creature. That creature must be within 10 feet of you, and you teleport it to an unoccupied space you can see within 10 feet of your destination space.",
             "level": 14,
             "source": "Player's Handbook (2024)"
+          }
+        ],
+        "grantedSpells": [
+          {
+            "name": "Cure Wounds",
+            "level": 3
+          },
+          {
+            "name": "Moonbeam",
+            "level": 3
+          },
+          {
+            "name": "Starry Wisp",
+            "level": 3
+          },
+          {
+            "name": "Conjure Animals",
+            "level": 5
+          },
+          {
+            "name": "Fount Of Moonlight",
+            "level": 7
+          },
+          {
+            "name": "Mass Cure Wounds",
+            "level": 9
           }
         ],
         "source": "Player's Handbook (2024)",
@@ -8651,6 +9066,52 @@
             "source": "Player's Handbook (2024)"
           }
         ],
+        "grantedSpells": [
+          {
+            "name": "Fog Cloud",
+            "level": 3
+          },
+          {
+            "name": "Gust Of Wind",
+            "level": 3
+          },
+          {
+            "name": "Ray Of Frost",
+            "level": 3
+          },
+          {
+            "name": "Shatter",
+            "level": 3
+          },
+          {
+            "name": "Thunderwave",
+            "level": 3
+          },
+          {
+            "name": "Lightning Bolt",
+            "level": 5
+          },
+          {
+            "name": "Water Breathing",
+            "level": 5
+          },
+          {
+            "name": "Control Water",
+            "level": 7
+          },
+          {
+            "name": "Ice Storm",
+            "level": 7
+          },
+          {
+            "name": "Conjure Elemental",
+            "level": 9
+          },
+          {
+            "name": "Hold Monster",
+            "level": 9
+          }
+        ],
         "source": "Player's Handbook (2024)",
         "sourceId": "phb-2024"
       },
@@ -8722,6 +9183,16 @@
             "description": "While in your Starry Form, you become partially incorporeal, giving you Resistance to Bludgeoning, Piercing, and Slashing damage.",
             "level": 14,
             "source": "Player's Handbook (2024)"
+          }
+        ],
+        "grantedSpells": [
+          {
+            "name": "Guiding Bolt",
+            "level": 3
+          },
+          {
+            "name": "Guidance",
+            "level": 3
           }
         ],
         "source": "Player's Handbook (2024)",
@@ -9132,6 +9603,177 @@
             "source": "Player's Handbook (2024)"
           }
         ],
+        "spellcasting": {
+          "ability": "intelligence",
+          "cantripsKnown": [
+            0,
+            0,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ],
+          "spellsKnown": [
+            0,
+            0,
+            3,
+            4,
+            4,
+            4,
+            5,
+            6,
+            6,
+            7,
+            8,
+            8,
+            9,
+            10,
+            10,
+            11,
+            11,
+            11,
+            12,
+            13
+          ],
+          "spellSlots": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              2,
+              0,
+              0
+            ],
+            [
+              4,
+              2,
+              0,
+              0
+            ],
+            [
+              4,
+              2,
+              0,
+              0
+            ],
+            [
+              4,
+              3,
+              0,
+              0
+            ],
+            [
+              4,
+              3,
+              0,
+              0
+            ],
+            [
+              4,
+              3,
+              0,
+              0
+            ],
+            [
+              4,
+              3,
+              2,
+              0
+            ],
+            [
+              4,
+              3,
+              2,
+              0
+            ],
+            [
+              4,
+              3,
+              2,
+              0
+            ],
+            [
+              4,
+              3,
+              3,
+              0
+            ],
+            [
+              4,
+              3,
+              3,
+              0
+            ],
+            [
+              4,
+              3,
+              3,
+              0
+            ],
+            [
+              4,
+              3,
+              3,
+              1
+            ],
+            [
+              4,
+              3,
+              3,
+              1
+            ]
+          ],
+          "spellPreparation": true
+        },
+        "grantedSpells": [],
         "source": "Player's Handbook (2024)",
         "sourceId": "phb-2024"
       },
@@ -9217,6 +9859,12 @@
             "description": "You always have the Telekinesis spell prepared. With this feature, you can cast it without a spell slot or components, and your spellcasting ability for it is Intelligence. On each of your turns while you maintain Concentration on it, including the turn when you cast it, you can make one attack with a weapon as a Bonus Action.\nOnce you cast the spell with this feature, you can't do so in this way again until you finish a Long Rest unless you expend a Psionic Energy Die (no action required) to restore your use of it.",
             "level": 18,
             "source": "Player's Handbook (2024)"
+          }
+        ],
+        "grantedSpells": [
+          {
+            "name": "Telekinesis",
+            "level": 18
           }
         ],
         "source": "Player's Handbook (2024)",
@@ -9404,6 +10052,16 @@
             "source": "Player's Handbook (2024)"
           }
         ],
+        "grantedSpells": [
+          {
+            "name": "Minor Illusion",
+            "level": 3
+          },
+          {
+            "name": "Darkness",
+            "level": 3
+          }
+        ],
         "source": "Player's Handbook (2024)",
         "sourceId": "phb-2024"
       },
@@ -9454,6 +10112,12 @@
             "description": "While your Elemental Attunement is active, you also gain the following benefits.\nDamage Resistance. You gain Resistance to one of the following damage types of your choice: Acid, Cold, Fire, Lightning, or Thunder. At the start of each of your turns, you can change this choice.\nDestructive Stride. When you use your Step of the Wind, your Speed increases by 20 feet until the end of the turn. For that duration, any creature of your choice takes damage equal to one roll of your Martial Arts die when you enter a space within 5 feet of it. The damage type is your choice of Acid, Cold, Fire, Lightning, or Thunder. A creature can take this damage only once per turn.\nEmpowered Strikes. Once on each of your turns, you can deal extra damage to a target equal to one roll of your Martial Arts die when you hit it with an Unarmed Strike. The extra damage is the same type dealt by that strike.",
             "level": 17,
             "source": "Player's Handbook (2024)"
+          }
+        ],
+        "grantedSpells": [
+          {
+            "name": "Elementalism",
+            "level": 3
           }
         ],
         "source": "Player's Handbook (2024)",
@@ -9588,6 +10252,48 @@
             "source": "Player's Handbook (2024)"
           }
         ],
+        "grantedSpells": [
+          {
+            "name": "Protection From Evil And Good",
+            "level": 3
+          },
+          {
+            "name": "Shield Of Faith",
+            "level": 3
+          },
+          {
+            "name": "Aid",
+            "level": 5
+          },
+          {
+            "name": "Zone Of Truth",
+            "level": 5
+          },
+          {
+            "name": "Beacon Of Hope",
+            "level": 9
+          },
+          {
+            "name": "Dispel Magic",
+            "level": 9
+          },
+          {
+            "name": "Freedom Of Movement",
+            "level": 13
+          },
+          {
+            "name": "Guardian Of Faith",
+            "level": 13
+          },
+          {
+            "name": "Commune",
+            "level": 17
+          },
+          {
+            "name": "Flame Strike",
+            "level": 17
+          }
+        ],
         "source": "Player's Handbook (2024)",
         "sourceId": "phb-2024",
         "resources": [
@@ -9675,6 +10381,48 @@
             "description": "You can empower yourself with the legends—whether true or exaggerated—of your great deeds. As a Bonus Action, you gain the benefits below for 10 minutes. Once you use this feature, you can't use it again until you finish a Long Rest. You can also restore your use of it by expending a level 5 spell slot (no action required).\nCharismatic. You are blessed with an otherworldly presence and have Advantage on all Charisma checks.\nSaving Throw Reroll. If you fail a saving throw, you can take a Reaction to reroll it. You must use this new roll.\nUnerring Strike. Once on each of your turns when you make an attack roll with a weapon and miss, you can cause that attack to hit instead.",
             "level": 20,
             "source": "Player's Handbook (2024)"
+          }
+        ],
+        "grantedSpells": [
+          {
+            "name": "Guiding Bolt",
+            "level": 3
+          },
+          {
+            "name": "Heroism",
+            "level": 3
+          },
+          {
+            "name": "Enhance Ability",
+            "level": 5
+          },
+          {
+            "name": "Magic Weapon",
+            "level": 5
+          },
+          {
+            "name": "Haste",
+            "level": 9
+          },
+          {
+            "name": "Protection From Energy",
+            "level": 9
+          },
+          {
+            "name": "Compulsion",
+            "level": 13
+          },
+          {
+            "name": "Freedom Of Movement",
+            "level": 13
+          },
+          {
+            "name": "Legend Lore",
+            "level": 17
+          },
+          {
+            "name": "Yolande's Regal Presence",
+            "level": 17
           }
         ],
         "source": "Player's Handbook (2024)",
@@ -9792,6 +10540,48 @@
             "source": "Player's Handbook (2024)"
           }
         ],
+        "grantedSpells": [
+          {
+            "name": "Ensnaring Strike",
+            "level": 3
+          },
+          {
+            "name": "Speak With Animals",
+            "level": 3
+          },
+          {
+            "name": "Misty Step",
+            "level": 5
+          },
+          {
+            "name": "Moonbeam",
+            "level": 5
+          },
+          {
+            "name": "Plant Growth",
+            "level": 9
+          },
+          {
+            "name": "Protection From Energy",
+            "level": 9
+          },
+          {
+            "name": "Ice Storm",
+            "level": 13
+          },
+          {
+            "name": "Stoneskin",
+            "level": 13
+          },
+          {
+            "name": "Commune With Nature",
+            "level": 17
+          },
+          {
+            "name": "Tree Stride",
+            "level": 17
+          }
+        ],
         "source": "Player's Handbook (2024)",
         "sourceId": "phb-2024",
         "resources": [
@@ -9900,6 +10690,48 @@
             "description": "As a Bonus Action, you gain the benefits below for 10 minutes or until you end them (no action required). Once you use this feature, you can't use it again until you finish a Long Rest. You can also restore your use of it by expending a level 5 spell slot (no action required).\nFlight. You sprout spectral wings on your back, have a Fly Speed of 60 feet, and can hover.\nFrightful Aura. Whenever an enemy starts its turn in your Aura of Protection, that creature must succeed on a Wisdom saving throw or have the Frightened condition for 1 minute or until it takes any damage. Attack rolls against the Frightened creature have Advantage.",
             "level": 20,
             "source": "Player's Handbook (2024)"
+          }
+        ],
+        "grantedSpells": [
+          {
+            "name": "Bane",
+            "level": 3
+          },
+          {
+            "name": "Hunter's Mark",
+            "level": 3
+          },
+          {
+            "name": "Hold Person",
+            "level": 5
+          },
+          {
+            "name": "Misty Step",
+            "level": 5
+          },
+          {
+            "name": "Haste",
+            "level": 9
+          },
+          {
+            "name": "Protection From Energy",
+            "level": 9
+          },
+          {
+            "name": "Banishment",
+            "level": 13
+          },
+          {
+            "name": "Dimension Door",
+            "level": 13
+          },
+          {
+            "name": "Hold Monster",
+            "level": 17
+          },
+          {
+            "name": "Scrying",
+            "level": 17
           }
         ],
         "source": "Player's Handbook (2024)",
@@ -10036,6 +10868,28 @@
             "source": "Player's Handbook (2024)"
           }
         ],
+        "grantedSpells": [
+          {
+            "name": "Charm Person",
+            "level": 3
+          },
+          {
+            "name": "Misty Step",
+            "level": 5
+          },
+          {
+            "name": "Summon Fey",
+            "level": 9
+          },
+          {
+            "name": "Dimension Door",
+            "level": 13
+          },
+          {
+            "name": "Mislead",
+            "level": 17
+          }
+        ],
         "source": "Player's Handbook (2024)",
         "sourceId": "phb-2024",
         "resources": [
@@ -10128,6 +10982,28 @@
             "description": "When a creature makes an attack roll against you, you can take a Reaction to impose Disadvantage on that roll. Whether the attack hits or misses, you can then teleport up to 30 feet to an unoccupied space you can see.",
             "level": 15,
             "source": "Player's Handbook (2024)"
+          }
+        ],
+        "grantedSpells": [
+          {
+            "name": "Disguise Self",
+            "level": 3
+          },
+          {
+            "name": "Rope Trick",
+            "level": 5
+          },
+          {
+            "name": "Fear",
+            "level": 9
+          },
+          {
+            "name": "Greater Invisibility",
+            "level": 13
+          },
+          {
+            "name": "Seeming",
+            "level": 17
           }
         ],
         "source": "Player's Handbook (2024)",
@@ -10267,6 +11143,182 @@
             "description": "You gain the ability to magically steal the knowledge of how to cast a spell from another spellcaster.\nImmediately after a creature casts a spell that targets you or includes you in its area of effect, you can take a Reaction to force the creature to make an Intelligence saving throw. The DC equals your spell save DC. On a failed save, you negate the spell's effect against you, and you steal the knowledge of the spell if it is at least level 1 and of a level you can cast (it doesn't need to be a Wizard spell). For the next 8 hours, you have the spell prepared. The creature can't cast it until the 8 hours have passed.\nOnce you steal a spell with this feature, you can't use this feature again until you finish a Long Rest.",
             "level": 17,
             "source": "Player's Handbook (2024)"
+          }
+        ],
+        "spellcasting": {
+          "ability": "intelligence",
+          "cantripsKnown": [
+            0,
+            0,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ],
+          "spellsKnown": [
+            0,
+            0,
+            3,
+            4,
+            4,
+            4,
+            5,
+            6,
+            6,
+            7,
+            8,
+            8,
+            9,
+            10,
+            10,
+            11,
+            11,
+            11,
+            12,
+            13
+          ],
+          "spellSlots": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              2,
+              0,
+              0
+            ],
+            [
+              4,
+              2,
+              0,
+              0
+            ],
+            [
+              4,
+              2,
+              0,
+              0
+            ],
+            [
+              4,
+              3,
+              0,
+              0
+            ],
+            [
+              4,
+              3,
+              0,
+              0
+            ],
+            [
+              4,
+              3,
+              0,
+              0
+            ],
+            [
+              4,
+              3,
+              2,
+              0
+            ],
+            [
+              4,
+              3,
+              2,
+              0
+            ],
+            [
+              4,
+              3,
+              2,
+              0
+            ],
+            [
+              4,
+              3,
+              3,
+              0
+            ],
+            [
+              4,
+              3,
+              3,
+              0
+            ],
+            [
+              4,
+              3,
+              3,
+              0
+            ],
+            [
+              4,
+              3,
+              3,
+              1
+            ],
+            [
+              4,
+              3,
+              3,
+              1
+            ]
+          ],
+          "spellPreparation": true
+        },
+        "grantedSpells": [
+          {
+            "name": "Mage Hand",
+            "level": 3
           }
         ],
         "source": "Player's Handbook (2024)",
@@ -10600,6 +11652,52 @@
             "source": "Player's Handbook (2024)"
           }
         ],
+        "grantedSpells": [
+          {
+            "name": "Arms Of Hadar",
+            "level": 3
+          },
+          {
+            "name": "Calm Emotions",
+            "level": 3
+          },
+          {
+            "name": "Detect Thoughts",
+            "level": 3
+          },
+          {
+            "name": "Dissonant Whispers",
+            "level": 3
+          },
+          {
+            "name": "Mind Sliver",
+            "level": 3
+          },
+          {
+            "name": "Hunger Of Hadar",
+            "level": 5
+          },
+          {
+            "name": "Sending",
+            "level": 5
+          },
+          {
+            "name": "Evard's Black Tentacles",
+            "level": 7
+          },
+          {
+            "name": "Summon Aberration",
+            "level": 7
+          },
+          {
+            "name": "Rary's Telepathic Bond",
+            "level": 9
+          },
+          {
+            "name": "Telekinesis",
+            "level": 9
+          }
+        ],
         "source": "Player's Handbook (2024)",
         "sourceId": "phb-2024",
         "resources": [
@@ -10680,6 +11778,48 @@
             "description": "You momentarily summon spirits of order to expunge disorder around you. As a Magic action, you summon the spirits in a 30-foot Cube originating from you. The spirits look like modrons or other Constructs of your choice. The spirits are intangible and invulnerable, and they create the effects below within the Cube before vanishing. Once you use this action, you can't use it again until you finish a Long Rest unless you spend 7 Sorcery Points (no action required) to restore your use of it.\nHeal. The spirits restore up to 100 Hit Points, divided as you choose among any number of creatures of your choice in the Cube.\nRepair. Any damaged objects entirely in the Cube are repaired instantly.\nDispel. Every spell of level 6 and lower ends on creatures and objects of your choice in the Cube.",
             "level": 18,
             "source": "Player's Handbook (2024)"
+          }
+        ],
+        "grantedSpells": [
+          {
+            "name": "Aid",
+            "level": 3
+          },
+          {
+            "name": "Alarm",
+            "level": 3
+          },
+          {
+            "name": "Lesser Restoration",
+            "level": 3
+          },
+          {
+            "name": "Protection From Evil And Good",
+            "level": 3
+          },
+          {
+            "name": "Dispel Magic",
+            "level": 5
+          },
+          {
+            "name": "Protection From Energy",
+            "level": 5
+          },
+          {
+            "name": "Freedom Of Movement",
+            "level": 7
+          },
+          {
+            "name": "Summon Construct",
+            "level": 7
+          },
+          {
+            "name": "Greater Restoration",
+            "level": 9
+          },
+          {
+            "name": "Wall Of Force",
+            "level": 9
           }
         ],
         "source": "Player's Handbook (2024)",
@@ -10823,6 +11963,48 @@
             "description": "You can cast Summon Dragon without a Material component. You can also cast it once without a spell slot, and you regain the ability to cast it in this way when you finish a Long Rest.\nWhenever you start casting the spell, you can modify it so that it doesn't require Concentration. If you do so, the spell's duration becomes 1 minute for that casting.",
             "level": 18,
             "source": "Player's Handbook (2024)"
+          }
+        ],
+        "grantedSpells": [
+          {
+            "name": "Alter Self",
+            "level": 3
+          },
+          {
+            "name": "Chromatic Orb",
+            "level": 3
+          },
+          {
+            "name": "Command",
+            "level": 3
+          },
+          {
+            "name": "Dragon's Breath",
+            "level": 3
+          },
+          {
+            "name": "Fear",
+            "level": 5
+          },
+          {
+            "name": "Fly",
+            "level": 5
+          },
+          {
+            "name": "Arcane Eye",
+            "level": 7
+          },
+          {
+            "name": "Charm Monster",
+            "level": 7
+          },
+          {
+            "name": "Legend Lore",
+            "level": 9
+          },
+          {
+            "name": "Summon Dragon",
+            "level": 9
           }
         ],
         "source": "Player's Handbook (2024)",
@@ -10989,6 +12171,52 @@
             "source": "Player's Handbook (2024)"
           }
         ],
+        "grantedSpells": [
+          {
+            "name": "Calm Emotions",
+            "level": 3
+          },
+          {
+            "name": "Faerie Fire",
+            "level": 3
+          },
+          {
+            "name": "Misty Step",
+            "level": 0
+          },
+          {
+            "name": "Phantasmal Force",
+            "level": 3
+          },
+          {
+            "name": "Sleep",
+            "level": 3
+          },
+          {
+            "name": "Blink",
+            "level": 5
+          },
+          {
+            "name": "Plant Growth",
+            "level": 5
+          },
+          {
+            "name": "Dominate Beast",
+            "level": 7
+          },
+          {
+            "name": "Greater Invisibility",
+            "level": 7
+          },
+          {
+            "name": "Dominate Person",
+            "level": 9
+          },
+          {
+            "name": "Seeming",
+            "level": 9
+          }
+        ],
         "source": "Player's Handbook (2024)",
         "sourceId": "phb-2024",
         "resources": [
@@ -11104,6 +12332,56 @@
             "source": "Player's Handbook (2024)"
           }
         ],
+        "grantedSpells": [
+          {
+            "name": "Aid",
+            "level": 3
+          },
+          {
+            "name": "Cure Wounds",
+            "level": 3
+          },
+          {
+            "name": "Guiding Bolt",
+            "level": 3
+          },
+          {
+            "name": "Lesser Restoration",
+            "level": 3
+          },
+          {
+            "name": "Daylight",
+            "level": 5
+          },
+          {
+            "name": "Revivify",
+            "level": 5
+          },
+          {
+            "name": "Guardian Of Faith",
+            "level": 7
+          },
+          {
+            "name": "Wall Of Fire",
+            "level": 7
+          },
+          {
+            "name": "Greater Restoration",
+            "level": 9
+          },
+          {
+            "name": "Summon Celestial",
+            "level": 9
+          },
+          {
+            "name": "Sacred Flame",
+            "level": 1
+          },
+          {
+            "name": "Light",
+            "level": 1
+          }
+        ],
         "source": "Player's Handbook (2024)",
         "sourceId": "phb-2024",
         "resources": [
@@ -11184,6 +12462,48 @@
             "description": "Once per turn when you hit a creature with an attack roll, you can try to instantly transport the target through the Lower Planes. The target must succeed on a Charisma saving throw against your spell save DC, or the target disappears and hurtles through a nightmare landscape. The target takes 8d10 Psychic damage if it isn't a Fiend, and it has the Incapacitated condition until the end of your next turn, when it returns to the space it previously occupied or the nearest unoccupied space.\nOnce you use this feature, you can't use it again until you finish a Long Rest unless you expend a Pact Magic spell slot (no action required) to restore your use of it.",
             "level": 14,
             "source": "Player's Handbook (2024)"
+          }
+        ],
+        "grantedSpells": [
+          {
+            "name": "Burning Hands",
+            "level": 3
+          },
+          {
+            "name": "Command",
+            "level": 3
+          },
+          {
+            "name": "Scorching Ray",
+            "level": 3
+          },
+          {
+            "name": "Suggestion",
+            "level": 3
+          },
+          {
+            "name": "Fireball",
+            "level": 5
+          },
+          {
+            "name": "Stinking Cloud",
+            "level": 5
+          },
+          {
+            "name": "Fire Shield",
+            "level": 7
+          },
+          {
+            "name": "Wall Of Fire",
+            "level": 7
+          },
+          {
+            "name": "Geas",
+            "level": 9
+          },
+          {
+            "name": "Insect Plague",
+            "level": 9
           }
         ],
         "source": "Player's Handbook (2024)",
@@ -11315,6 +12635,52 @@
             "source": "Player's Handbook (2024)"
           }
         ],
+        "grantedSpells": [
+          {
+            "name": "Detect Thoughts",
+            "level": 3
+          },
+          {
+            "name": "Dissonant Whispers",
+            "level": 3
+          },
+          {
+            "name": "Phantasmal Force",
+            "level": 3
+          },
+          {
+            "name": "Tasha's Hideous Laughter",
+            "level": 3
+          },
+          {
+            "name": "Clairvoyance",
+            "level": 5
+          },
+          {
+            "name": "Hunger Of Hadar",
+            "level": 5
+          },
+          {
+            "name": "Confusion",
+            "level": 7
+          },
+          {
+            "name": "Summon Aberration",
+            "level": 7
+          },
+          {
+            "name": "Modify Memory",
+            "level": 9
+          },
+          {
+            "name": "Telekinesis",
+            "level": 9
+          },
+          {
+            "name": "Hex",
+            "level": 10
+          }
+        ],
         "source": "Player's Handbook (2024)",
         "sourceId": "phb-2024",
         "resources": [
@@ -11397,6 +12763,174 @@
             "source": "Player's Handbook (2024)"
           }
         ],
+        "grantedSpells": [
+          {
+            "name": "Counterspell",
+            "level": 10
+          },
+          {
+            "name": "Dispel Magic",
+            "level": 10
+          }
+        ],
+        "spellChoices": [
+          {
+            "id": "phb-2024-wizard-abjurer-spell-choice-0",
+            "level": 3,
+            "spellLevels": [
+              1,
+              2
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Abjuration"
+            ],
+            "spellbook": true,
+            "count": 2
+          },
+          {
+            "id": "phb-2024-wizard-abjurer-spell-choice-1",
+            "level": 5,
+            "spellLevels": [
+              1,
+              2,
+              3
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Abjuration"
+            ],
+            "spellbook": true,
+            "count": 1
+          },
+          {
+            "id": "phb-2024-wizard-abjurer-spell-choice-2",
+            "level": 7,
+            "spellLevels": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Abjuration"
+            ],
+            "spellbook": true,
+            "count": 1
+          },
+          {
+            "id": "phb-2024-wizard-abjurer-spell-choice-3",
+            "level": 9,
+            "spellLevels": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Abjuration"
+            ],
+            "spellbook": true,
+            "count": 1
+          },
+          {
+            "id": "phb-2024-wizard-abjurer-spell-choice-4",
+            "level": 11,
+            "spellLevels": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Abjuration"
+            ],
+            "spellbook": true,
+            "count": 1
+          },
+          {
+            "id": "phb-2024-wizard-abjurer-spell-choice-5",
+            "level": 13,
+            "spellLevels": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Abjuration"
+            ],
+            "spellbook": true,
+            "count": 1
+          },
+          {
+            "id": "phb-2024-wizard-abjurer-spell-choice-6",
+            "level": 15,
+            "spellLevels": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Abjuration"
+            ],
+            "spellbook": true,
+            "count": 1
+          },
+          {
+            "id": "phb-2024-wizard-abjurer-spell-choice-7",
+            "level": 17,
+            "spellLevels": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Abjuration"
+            ],
+            "spellbook": true,
+            "count": 1
+          }
+        ],
         "source": "Player's Handbook (2024)",
         "sourceId": "phb-2024"
       },
@@ -11447,6 +12981,170 @@
             "description": "The visions in your dreams intensify and paint a more accurate picture in your mind of what is to come. Roll three d20s for your Portent feature rather than two.",
             "level": 14,
             "source": "Player's Handbook (2024)"
+          }
+        ],
+        "grantedSpells": [
+          {
+            "name": "See Invisibility",
+            "level": 10
+          }
+        ],
+        "spellChoices": [
+          {
+            "id": "phb-2024-wizard-diviner-spell-choice-0",
+            "level": 3,
+            "spellLevels": [
+              1,
+              2
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Divination"
+            ],
+            "spellbook": true,
+            "count": 2
+          },
+          {
+            "id": "phb-2024-wizard-diviner-spell-choice-1",
+            "level": 5,
+            "spellLevels": [
+              1,
+              2,
+              3
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Divination"
+            ],
+            "spellbook": true,
+            "count": 1
+          },
+          {
+            "id": "phb-2024-wizard-diviner-spell-choice-2",
+            "level": 7,
+            "spellLevels": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Divination"
+            ],
+            "spellbook": true,
+            "count": 1
+          },
+          {
+            "id": "phb-2024-wizard-diviner-spell-choice-3",
+            "level": 9,
+            "spellLevels": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Divination"
+            ],
+            "spellbook": true,
+            "count": 1
+          },
+          {
+            "id": "phb-2024-wizard-diviner-spell-choice-4",
+            "level": 11,
+            "spellLevels": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Divination"
+            ],
+            "spellbook": true,
+            "count": 1
+          },
+          {
+            "id": "phb-2024-wizard-diviner-spell-choice-5",
+            "level": 13,
+            "spellLevels": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Divination"
+            ],
+            "spellbook": true,
+            "count": 1
+          },
+          {
+            "id": "phb-2024-wizard-diviner-spell-choice-6",
+            "level": 15,
+            "spellLevels": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Divination"
+            ],
+            "spellbook": true,
+            "count": 1
+          },
+          {
+            "id": "phb-2024-wizard-diviner-spell-choice-7",
+            "level": 17,
+            "spellLevels": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Divination"
+            ],
+            "spellbook": true,
+            "count": 1
           }
         ],
         "source": "Player's Handbook (2024)",
@@ -11531,6 +13229,165 @@
             "source": "Player's Handbook (2024)"
           }
         ],
+        "grantedSpells": [],
+        "spellChoices": [
+          {
+            "id": "phb-2024-wizard-evoker-spell-choice-0",
+            "level": 3,
+            "spellLevels": [
+              1,
+              2
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Evocation"
+            ],
+            "spellbook": true,
+            "count": 2
+          },
+          {
+            "id": "phb-2024-wizard-evoker-spell-choice-1",
+            "level": 5,
+            "spellLevels": [
+              1,
+              2,
+              3
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Evocation"
+            ],
+            "spellbook": true,
+            "count": 1
+          },
+          {
+            "id": "phb-2024-wizard-evoker-spell-choice-2",
+            "level": 7,
+            "spellLevels": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Evocation"
+            ],
+            "spellbook": true,
+            "count": 1
+          },
+          {
+            "id": "phb-2024-wizard-evoker-spell-choice-3",
+            "level": 9,
+            "spellLevels": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Evocation"
+            ],
+            "spellbook": true,
+            "count": 1
+          },
+          {
+            "id": "phb-2024-wizard-evoker-spell-choice-4",
+            "level": 11,
+            "spellLevels": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Evocation"
+            ],
+            "spellbook": true,
+            "count": 1
+          },
+          {
+            "id": "phb-2024-wizard-evoker-spell-choice-5",
+            "level": 13,
+            "spellLevels": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Evocation"
+            ],
+            "spellbook": true,
+            "count": 1
+          },
+          {
+            "id": "phb-2024-wizard-evoker-spell-choice-6",
+            "level": 15,
+            "spellLevels": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Evocation"
+            ],
+            "spellbook": true,
+            "count": 1
+          },
+          {
+            "id": "phb-2024-wizard-evoker-spell-choice-7",
+            "level": 17,
+            "spellLevels": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Evocation"
+            ],
+            "spellbook": true,
+            "count": 1
+          }
+        ],
         "source": "Player's Handbook (2024)",
         "sourceId": "phb-2024"
       },
@@ -11581,6 +13438,178 @@
             "description": "You have learned to weave shadow magic into your illusions to give them a semi-reality. When you cast an Illusion spell with a spell slot, you can choose one inanimate, nonmagical object that is part of the illusion and make that object real. You can do this on your turn as a Bonus Action while the spell is ongoing. The object remains real for 1 minute, during which it can't deal damage or give any conditions. For example, you can create an illusion of a bridge over a chasm and then make it real and cross it.",
             "level": 14,
             "source": "Player's Handbook (2024)"
+          }
+        ],
+        "grantedSpells": [
+          {
+            "name": "Summon Beast",
+            "level": 6
+          },
+          {
+            "name": "Summon Fey",
+            "level": 6
+          },
+          {
+            "name": "Minor Illusion",
+            "level": 3
+          }
+        ],
+        "spellChoices": [
+          {
+            "id": "phb-2024-wizard-illusionist-spell-choice-0",
+            "level": 3,
+            "spellLevels": [
+              1,
+              2
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Illusion"
+            ],
+            "spellbook": true,
+            "count": 2
+          },
+          {
+            "id": "phb-2024-wizard-illusionist-spell-choice-1",
+            "level": 5,
+            "spellLevels": [
+              1,
+              2,
+              3
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Illusion"
+            ],
+            "spellbook": true,
+            "count": 1
+          },
+          {
+            "id": "phb-2024-wizard-illusionist-spell-choice-2",
+            "level": 7,
+            "spellLevels": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Illusion"
+            ],
+            "spellbook": true,
+            "count": 1
+          },
+          {
+            "id": "phb-2024-wizard-illusionist-spell-choice-3",
+            "level": 9,
+            "spellLevels": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Illusion"
+            ],
+            "spellbook": true,
+            "count": 1
+          },
+          {
+            "id": "phb-2024-wizard-illusionist-spell-choice-4",
+            "level": 11,
+            "spellLevels": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Illusion"
+            ],
+            "spellbook": true,
+            "count": 1
+          },
+          {
+            "id": "phb-2024-wizard-illusionist-spell-choice-5",
+            "level": 13,
+            "spellLevels": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Illusion"
+            ],
+            "spellbook": true,
+            "count": 1
+          },
+          {
+            "id": "phb-2024-wizard-illusionist-spell-choice-6",
+            "level": 15,
+            "spellLevels": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Illusion"
+            ],
+            "spellbook": true,
+            "count": 1
+          },
+          {
+            "id": "phb-2024-wizard-illusionist-spell-choice-7",
+            "level": 17,
+            "spellLevels": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "classes": [
+              "Wizard"
+            ],
+            "schools": [
+              "Illusion"
+            ],
+            "spellbook": true,
+            "count": 1
           }
         ],
         "source": "Player's Handbook (2024)",

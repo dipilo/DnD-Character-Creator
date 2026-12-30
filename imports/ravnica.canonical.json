@@ -7,7 +7,7 @@
     "aliases": [],
     "description": "Imported from 5etools data (source GGR).",
     "origin": "imported-json",
-    "importedAt": "2026-11-09T21:44:09.354Z",
+    "importedAt": "2026-12-30T06:42:46.235Z",
     "parser": "5etools-adapter",
     "visibility": "private"
   },
@@ -559,7 +559,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 10 gp",
             "type": "gear"
           }
         ],
@@ -661,7 +661,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 2 gp",
             "type": "gear"
           }
         ],
@@ -859,7 +859,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 10 gp",
             "type": "gear"
           },
           {
@@ -983,7 +983,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 10 gp",
             "type": "gear"
           }
         ],
@@ -1093,7 +1093,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 5 gp",
             "type": "gear"
           }
         ],
@@ -1193,7 +1193,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 10 gp",
             "type": "gear"
           }
         ],
@@ -1312,7 +1312,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 10 gp",
             "type": "gear"
           },
           {
@@ -1418,7 +1418,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 5 gp",
             "type": "gear"
           }
         ],
@@ -1546,7 +1546,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 10 gp",
             "type": "gear"
           }
         ],

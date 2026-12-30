@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FilePlus2, Pencil, Plus, Trash2, Upload, UserCheck, UserPlus } from 'lucide-react';
+import { FilePlus2, Pencil, Plus, Trash2, Upload, UserCheck, UserPlus, UserRoundPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { claimPlayer, deletePlayer, parseAllowedSourceIds, unclaimPlayer } from '@/lib/api';
 import type { Player } from '@/lib/api';
+import { getGameSystem } from '@/data/gameSystems';
+import { AttachCharacterDialog } from '@/components/schedule/AttachCharacterDialog';
 import { DdbSeedDialog } from '@/components/schedule/DdbSeedDialog';
 import { OwnAutoClaimField } from '@/components/schedule/OwnAutoClaimField';
 import { PlayerEditorDialog } from '@/components/schedule/PlayerEditorDialog';
@@ -24,22 +26,44 @@ import {
 import { Spinner } from '@/components/ui/spinner';
 import { describeTimeZone } from '@/lib/timezones';
 import { isCampaignOwner, memberCan, membershipPlayerId, useCampaignStore } from '@/store/campaignStore';
-import { playerLabel, useCampaignCharacters, useCampaignId, useRoster } from '@/pages/campaign/useCampaignData';
+import { playerLabel, usableSeats, useCampaignCharacters, useCampaignId, useRoster } from '@/pages/campaign/useCampaignData';
+
+interface EmptySeatNoteProps {
+  player: Player;
+  onSeed: () => void;
+  /** Absent for a seat this reader may not put a character in. */
+  onAttach?: () => void;
+}
 
 /** A legacy `ddb_json` seat gets a way out rather than rendering the blob as a sheet. */
-function EmptySeatNote({ player, onSeed }: Readonly<{ player: Player; onSeed: () => void }>) {
+function EmptySeatNote({ player, onSeed, onAttach }: Readonly<EmptySeatNoteProps>) {
+  const attachButton = onAttach ? (
+    <Button size="sm" variant="outline" className="coarse:min-h-11" onClick={onAttach}>
+      <UserRoundPlus className="h-4 w-4" />
+      Attach a character
+    </Button>
+  ) : null;
+
   if (!player.ddb_json) {
-    return <p className="text-xs text-muted-foreground">No character in this seat yet.</p>;
+    return (
+      <div className="space-y-1.5">
+        <p className="text-xs text-muted-foreground">No character in this seat yet.</p>
+        {attachButton}
+      </div>
+    );
   }
   return (
     <div className="space-y-1.5 rounded-md border border-dashed p-2">
       <p className="text-xs text-muted-foreground">
         No builder character yet. This seat still carries a D&D Beyond import.
       </p>
-      <Button size="sm" variant="outline" onClick={onSeed}>
-        <FilePlus2 className="h-4 w-4" />
-        Start from it
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="outline" className="coarse:min-h-11" onClick={onSeed}>
+          <FilePlus2 className="h-4 w-4" />
+          Start from it
+        </Button>
+        {attachButton}
+      </div>
     </div>
   );
 }
@@ -51,19 +75,23 @@ export function RosterPage() {
   const { players, loading, error, reload, replacePlayer } = useRoster(campaignId);
   // Phase 5: a seat shows the character sitting in it — a real builder sheet, not the D&D Beyond
   // blob the scheduler used to keep on `players.ddb_json`.
-  const { characterForPlayer } = useCampaignCharacters(campaignId);
+  const { characterForPlayer, loading: loadingParty, error: partyError, reload: reloadParty } = useCampaignCharacters(campaignId);
   const [editing, setEditing] = useState<Player | 'new' | null>(null);
   const [importing, setImporting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<Player | null>(null);
+  const [attachingTo, setAttachingTo] = useState<Player | null>(null);
   const [seeding, setSeeding] = useState<Player | null>(null);
 
   // One clock reading for the page: a zone's offset line must not be recomputed per render.
   const now = useMemo(() => new Date(), []);
   const campaign = campaigns.find((c) => c.id === campaignId) ?? null;
   const allowedSourceIds = parseAllowedSourceIds(campaign);
+  const system = getGameSystem(campaign?.system_id);
 
   const ownSeatId = membershipPlayerId(membership);
   const isOwner = isCampaignOwner(membership);
+  // A party that hasn't loaded can't say a seat is empty.
+  const attachableSeats = loadingParty || partyError ? [] : usableSeats(players, membership);
   const canAdd = memberCan(membership, 'can_create_players');
   const canDeleteAny = memberCan(membership, 'can_delete_players');
   const canImport = isOwner || (canAdd && canDeleteAny);
@@ -184,7 +212,11 @@ export function RosterPage() {
                     </p>
                   </Link>
                 ) : (
-                  <EmptySeatNote player={player} onSeed={() => setSeeding(player)} />
+                  <EmptySeatNote
+                    player={player}
+                    onSeed={() => setSeeding(player)}
+                    onAttach={attachableSeats.includes(player) ? () => setAttachingTo(player) : undefined}
+                  />
                 )}
                 <div className="flex flex-wrap gap-2">
                 <Button asChild size="sm" variant="secondary">
@@ -219,6 +251,24 @@ export function RosterPage() {
           );
         })}
       </div>
+
+      <AttachCharacterDialog
+        campaignId={campaignId}
+        open={attachingTo !== null}
+        seats={[]}
+        systemId={system.id}
+        systemName={system.name}
+        defaultPlayerId={null}
+        fixedSeat={attachingTo ?? undefined}
+        alreadyAttached={[]}
+        onOpenChange={(open) => {
+          if (!open) setAttachingTo(null);
+        }}
+        onAttached={() => {
+          setAttachingTo(null);
+          reloadParty();
+        }}
+      />
 
       <DdbSeedDialog
         campaignId={campaignId}

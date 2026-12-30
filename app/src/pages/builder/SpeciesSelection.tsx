@@ -15,7 +15,7 @@ import { SpeciesLineageList } from '@/components/builder/SpeciesLineageList';
 import { sourceMatchesSelection } from '@/data/librarySources';
 import { getRulesEdition, getRulesEditionLabel } from '@/lib/builderRules';
 import { dedupeCanonicalContent, getSpeciesSelectionScore } from '@/lib/contentSelection';
-import { collectGroupSpeciesIds, groupSpeciesByBase, parseSpeciesLineage, type SpeciesGroup, type SpeciesLineageNode } from '@/lib/speciesGroups';
+import { collectGroupSpeciesIds, describeLineages, groupSpeciesByBase, parseSpeciesLineage, type SpeciesGroup, type SpeciesLineageNode } from '@/lib/speciesGroups';
 import type { Species } from '@/types/dnd';
 
 const EMPTY_SOURCE_IDS: string[] = [];
@@ -242,6 +242,7 @@ function SpeciesGroupCard({
   // card says whose rather than reading as the species' own.
   const shown = group.base ?? firstSelectable(group.lineages);
   const previewLineage = shown && !group.base ? parseSpeciesLineage(shown.name).path.join(' — ') : undefined;
+  const lineageDescriptions = useMemo(() => describeLineages(group), [group]);
   const baseSelected = Boolean(group.base) && group.base?.id === selectedSpeciesId && !selectedVariantId;
 
   return (
@@ -302,6 +303,7 @@ function SpeciesGroupCard({
             <CollapsibleContent className="pt-1">
               <SpeciesLineageList
                 nodes={group.lineages}
+                descriptions={lineageDescriptions}
                 selectedSpeciesId={selectedSpeciesId}
                 selectedVariantId={selectedVariantId}
                 onSelect={onSelectLineage}

@@ -1,4 +1,5 @@
 // Levelling, plus the choices a new level grants; `deriveAdvancementTasks` reads them.
+import { getActiveSubclassSpellChoices, getPendingSubclassSpellLists } from '@/lib/subclassSpells';
 import {
   canMixClassEditions,
   deriveCharacterHitPoints,
@@ -177,6 +178,8 @@ export type AdvancementCharacter = Partial<
     | 'features'
     | 'feats'
     | 'featSpellSelections'
+    | 'subclassSpellOptions'
+    | 'subclassSpellSelections'
     | 'toolProficiencySelections'
     | 'multiclassSkillSelections'
     | 'backgroundLanguageSelections'
@@ -431,8 +434,29 @@ function collectFeatTasks(context: AdvancementContext): AdvancementTask[] {
 }
 
 function collectSpellTasks(context: AdvancementContext): AdvancementTask[] {
-  const { spellcastingRules } = context;
-  const tasks: AdvancementTask[] = [];
+  const { character, resolvedClasses, spellcastingRules } = context;
+  const tasks: AdvancementTask[] = getPendingSubclassSpellLists(resolvedClasses)
+    .filter(({ subclassId }) => !character.subclassSpellOptions?.[subclassId])
+    .map(({ subclassId, subclassName }) => ({
+      id: `spells:list:${subclassId}`,
+      label: 'Choose your subclass spell list',
+      detail: subclassName,
+      href: '/builder/spells',
+      count: 1
+    }));
+
+  for (const resolved of resolvedClasses) {
+    const remaining = getActiveSubclassSpellChoices(resolved, character.subclassSpellOptions)
+      .reduce((total, { id, count }) => total + Math.max(0, count - (character.subclassSpellSelections?.[id]?.length ?? 0)), 0);
+    if (remaining === 0) continue;
+    tasks.push({
+      id: `spells:choice:${resolved.subclass?.id}`,
+      label: remaining === 1 ? 'Choose a subclass spell' : `Choose ${remaining} subclass spells`,
+      detail: resolved.subclass?.name ?? 'Subclass',
+      href: '/builder/spells',
+      count: remaining
+    });
+  }
 
   if (spellcastingRules.remainingCantrips > 0) {
     tasks.push({

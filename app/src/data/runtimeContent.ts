@@ -9,6 +9,7 @@ import { resolveSourceId } from '@/data/librarySources';
 import type { ContentBucketKey } from '@/lib/canonicalContent';
 import { defaultLanguageOptions, getRulesEdition } from '@/lib/builderRules';
 import { sanitizeImportedText } from '@/lib/importedText';
+import { fillSubclassSpellGrants } from '@/lib/subclassSpells';
 import { fallbackTraits } from '@/lib/speciesReprints';
 import { getCanonicalSpeciesKey, normalizeContentKey, resolveSpeciesById } from '@/lib/speciesLookup';
 
@@ -791,6 +792,10 @@ const mergeSubclassCandidatesById = (subclasses: Subclass[]) => {
         sourceId: current.sourceId ?? candidate.sourceId,
         description: choosePreferredText(sanitizeImportedText(current.description), sanitizeImportedText(candidate.description)) ?? current.description,
         features: mergeFeatureCollections(current.features, candidate.features),
+        spellcasting: current.spellcasting ?? candidate.spellcasting,
+        grantedSpells: current.grantedSpells ?? candidate.grantedSpells,
+        spellChoices: current.spellChoices ?? candidate.spellChoices,
+        expandedSpells: current.expandedSpells ?? candidate.expandedSpells,
         resources: choosePreferredResources(current.resources, candidate.resources)
       };
     }, primary);
@@ -1258,7 +1263,11 @@ const selectPreferredSubclass = (subclasses: Subclass[], targetClass: Class) => 
     return sanitizeSubclass({
       ...primary,
       description: choosePreferredText(sanitizeImportedText(primary.description), sanitizeImportedText(fallback.description)) ?? primary.description,
-      features: mergeFeatureCollections(primary.features, fallback.features)
+      features: mergeFeatureCollections(primary.features, fallback.features),
+      spellcasting: primary.spellcasting ?? fallback.spellcasting,
+      grantedSpells: primary.grantedSpells ?? fallback.grantedSpells,
+      spellChoices: primary.spellChoices ?? fallback.spellChoices,
+      expandedSpells: primary.expandedSpells ?? fallback.expandedSpells
     });
   }).filter((entry): entry is Subclass => Boolean(entry));
 };
@@ -1368,7 +1377,22 @@ export const getRuntimeClasses = memoizeRuntime('classes', () => {
   const enrichedClasses = mergedClasses.map((cls) => enrichClass(cls, fallbackClasses[getClassFallbackLookupKey(cls)]));
   // A real class has a positive hit die, so drop the placeholders a reprint parses into.
   const buildableClasses = enrichedClasses.filter((cls) => cls.hitDie > 0);
-  return mergeSubclassCollections(buildableClasses, getRuntimeSubclasses());
+  const withSubclasses = mergeSubclassCollections(buildableClasses, getRuntimeSubclasses());
+  const filled = fillSubclassSpellGrants(
+    withSubclasses.flatMap((cls) => cls.subclasses.map((subclass) => ({
+      ...subclass,
+      owner: `${getClassKeyFromClass(cls)}|${getRulesEdition(cls.sourceId, cls.source)}`
+    }))),
+    ({ owner, name }) => `${owner}|${normalizeFeatureName(name)}`
+  );
+  let next = 0;
+  return withSubclasses.map((cls): Class => ({
+    ...cls,
+    subclasses: cls.subclasses.map((subclass) => {
+      const { grantedSpells, spellChoices, expandedSpells } = filled[next++];
+      return { ...subclass, grantedSpells, spellChoices, expandedSpells };
+    })
+  }));
 });
 
 // Backgrounds share names across editions (Acolyte, Criminal, ...), so the fallback key

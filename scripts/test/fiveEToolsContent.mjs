@@ -683,6 +683,32 @@ check('a `_versions` lineage is not prefixed with the race a second time', () =>
   assert.ok(!species.some((entry) => /Dragonborn \(Dragonborn/.test(entry.name)));
 });
 
+check('a 2024 lineage is bracketed under its species and keeps the species write-up', () => {
+  const species = build({
+    race: [{
+      name: 'Goliath', source: 'FIX', size: ['M'], speed: 35,
+      entries: [{ type: 'entries', name: 'Giant Ancestry', entries: ['Choose one.'] }],
+      _versions: [{ name: 'Goliath; Cloud Giant Ancestry', source: 'FIX' }]
+    }],
+    raceFluff: [{ name: 'Goliath', source: 'FIX', entries: ['Goliaths are distant descendants of giants.'] }]
+  }).species;
+  assert.deepEqual(species.map((entry) => entry.name), ['Goliath', 'Goliath (Cloud Giant Ancestry)']);
+  assert.equal(species[1].id, 'fixture-goliath-cloud-giant-ancestry');
+  assert.match(species[1].description, /distant descendants/);
+});
+
+check('an adopted lineage takes its prose from the race it extends, not another book\'s', () => {
+  const [adopted] = build({
+    race: [{ name: 'Elf', source: 'OTHER', size: ['M'], speed: 30, entries: [] }],
+    subrace: [{ name: 'Mark of Shadow', source: 'FIX', raceName: 'Elf', raceSource: 'OTHER' }],
+    raceFluff: [
+      { name: 'Elf', source: 'LORWYN', entries: ['Elves in the realm of Lorwyn.'] },
+      { name: 'Elf', source: 'OTHER', entries: ['Elves are a magical people.'] }
+    ]
+  }).species;
+  assert.match(adopted.description, /magical people/);
+});
+
 check('a granted spell keeps the level the entry states it is cast at', () => {
   const [race] = build({
     race: [{

@@ -16,7 +16,13 @@ function loadMaths() {
     mathsPromise = Promise.all([
       import(pathToFileURL(path.join(APP_LIB, 'sheetMath.ts')).href),
       import(pathToFileURL(path.join(APP_LIB, 'spellFacets.ts')).href),
-    ]).then(([sheetMath, spellFacets]) => ({ ...sheetMath, ...spellFacets }));
+      import(pathToFileURL(path.join(APP_LIB, 'subclassSpells.ts')).href),
+      import(pathToFileURL(path.join(APP_LIB, '..', 'data', 'baseClasses.ts')).href),
+    ]).then((modules) => {
+      const maths = Object.assign({}, ...modules);
+      addBuiltInSubclasses(maths.baseClasses);
+      return maths;
+    });
   }
   return mathsPromise;
 }
@@ -70,6 +76,37 @@ function resolveSubclass(id) {
     if (normalise(entry.id) === key || normalise(entry.name) === key) return entry;
   }
   return undefined;
+}
+
+/** The 2014 handbook's subclasses ship inside the app rather than as a pack. */
+function addBuiltInSubclasses(baseClasses) {
+  const { subclasses } = loadIndex();
+  for (const cls of baseClasses) {
+    for (const subclass of cls.subclasses) {
+      if (!resolveSubclass(subclass.id)) subclasses.set(subclass.id, { ...subclass, classId: cls.id, sourceId: 'phb-2014' });
+    }
+  }
+}
+
+let grantsById = null;
+
+/** Subclass id to the spells it grants, filled across every pack the way the app fills them. */
+function subclassGrants(maths) {
+  if (!grantsById) {
+    const filled = maths.fillSubclassSpellGrants(
+      [...loadIndex().subclasses.values()],
+      (entry) => [classKey(entry.classId), editionOf(entry.sourceId), normalise(entry.name)].join('|'),
+    );
+    grantsById = new Map(filled.map((entry) => [entry.id, entry]));
+  }
+  return grantsById;
+}
+
+/** By name, in the class's own printing where both exist. */
+function findSpellNamed(name, edition) {
+  const key = normalise(name);
+  const named = [...loadIndex().spells.values()].filter((spell) => normalise(spell.name) === key);
+  return named.find((spell) => editionOf(spell.sourceId) === edition) ?? named[0];
 }
 
 /** An equipment record by id, else by exact name, else by the one name that starts with the query. */
@@ -129,7 +166,7 @@ async function deriveSheet(doc) {
   const proficiencyBonus = maths.getCharacterProficiencyBonus(level);
 
   const resolvedClasses = (Array.isArray(doc.classes) ? doc.classes : [])
-    .map((entry) => ({ entry: { level: Number(entry?.level ?? 0) }, cls: resolveClass(String(entry?.classId ?? '')) }))
+    .map((entry) => ({ entry: { level: Number(entry?.level ?? 0) }, cls: resolveClass(String(entry?.classId ?? '')), subclass: resolveSubclass(entry?.subclassId) }))
     .filter((pair) => pair.cls);
   const spellcasting = maths.deriveSpellcastingStats(scores, proficiencyBonus, resolvedClasses);
   const classesByName = new Set(resolvedClasses.map((pair) => normalise(pair.cls.name)));
@@ -139,7 +176,7 @@ async function deriveSheet(doc) {
     return { name: item?.name ?? '', equipped: Boolean(entry?.equipped), item };
   });
   const attacks = [
-    maths.deriveUnarmedStrike(scores, proficiencyBonus),
+    maths.baseUnarmedStrike(scores, proficiencyBonus),
     ...maths.deriveAttacks({
       equipment: weapons,
       abilityScores: scores,
@@ -148,8 +185,23 @@ async function deriveSheet(doc) {
     }),
   ];
 
+  const selections = spellSelections(doc);
+  for (const { entry, cls, subclass } of resolvedClasses) {
+    if (!subclass) continue;
+    const granting = { entry, cls, subclass: subclassGrants(maths).get(subclass.id) };
+    for (const { name } of maths.getActiveSubclassSpells(granting, doc.subclassSpellOptions)) {
+      const spell = findSpellNamed(name, editionOf(cls.sourceId));
+      if (spell) selections.set(spell.id, true);
+    }
+    for (const choice of maths.getActiveSubclassSpellChoices(granting, doc.subclassSpellOptions)) {
+      for (const id of doc.subclassSpellSelections?.[choice.id] ?? []) {
+        selections.set(id, Boolean(selections.get(id)) || !choice.spellbook);
+      }
+    }
+  }
+
   const knownSpells = [];
-  for (const [id, prepared] of spellSelections(doc)) {
+  for (const [id, prepared] of selections) {
     const spell = spells.get(id);
     if (!spell) continue;
     const stat = castingStatFor(spell, spellcasting, classesByName);

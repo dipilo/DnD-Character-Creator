@@ -20,7 +20,9 @@ export const getCharacterProficiencyBonus = (totalLevel: number): number => Math
 /** The level lives on `entry`: the class is the printing, the entry this character's take. */
 export interface ResolvedClassLike {
   entry: { level: number };
-  cls: { name: string; hitDie: number; spellcasting?: { ability?: string } | null };
+  cls: { name: string; hitDie: number; subclassLevel?: number; spellcasting?: { ability?: string } | null };
+  /** Eldritch Knight and Arcane Trickster cast from the subclass, not the class. */
+  subclass?: { spellcasting?: { ability?: string } | null };
 }
 
 export interface DerivedSpellcastingStats {
@@ -41,7 +43,8 @@ export function deriveSpellcastingStats(
 ): DerivedSpellcastingStats[] {
   const stats: DerivedSpellcastingStats[] = [];
   for (const entry of resolvedClasses) {
-    const abilityName = entry.cls.spellcasting?.ability?.toLowerCase();
+    const subclassCasting = entry.entry.level >= (entry.cls.subclassLevel ?? 0) ? entry.subclass?.spellcasting : undefined;
+    const abilityName = (entry.cls.spellcasting ?? subclassCasting)?.ability?.toLowerCase();
     if (!abilityName) continue;
     const ability = ABILITY_ORDER.find((candidate) => candidate === abilityName);
     if (!ability) continue;

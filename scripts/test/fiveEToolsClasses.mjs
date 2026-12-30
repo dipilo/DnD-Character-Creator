@@ -4,6 +4,7 @@
 
 import assert from 'node:assert/strict';
 import { buildCanonicalContentFrom5eTools } from '../5etools-adapter.mjs';
+import { readSubclassSpellChoices } from '../lib/fiveEToolsSpells.mjs';
 
 const checks = [];
 function check(name, run) {
@@ -208,6 +209,69 @@ check('a class that states no spellcasting ability gets no spellcasting block', 
   assert.equal(onlyClass(barbarian()).spellcasting, undefined);
 });
 
+const casterSubclass = (overrides) => build({
+  subclass: [{
+    name: 'Arcane Trickster', shortName: 'Arcane Trickster', source: 'FIX', className: 'Rogue', classSource: 'FIX',
+    spellcastingAbility: 'int', ...overrides
+  }],
+  subclassFeature: [{
+    name: 'Spellcasting', source: 'FIX', className: 'Rogue', subclassShortName: 'Arcane Trickster',
+    subclassSource: 'FIX', level: 3, entries: ['You cast spells.']
+  }]
+}).subclasses[0];
+
+check('a subclass that casts carries its own table, and grants the cantrip it names', () => {
+  const { spellcasting, grantedSpells } = casterSubclass({
+    cantripProgression: [0, 0, ...twenty(2).slice(2)],
+    preparedSpellsProgression: [0, 0, ...twenty(3).slice(2)],
+    additionalSpells: [{ known: { 3: ['mage hand|xphb#c'] } }],
+    subclassTableGroups: [{ rowsSpellProgression: [[0], [0], ...twenty([2]).slice(2)] }]
+  });
+  assert.equal(spellcasting.ability, 'intelligence');
+  assert.deepEqual(spellcasting.cantripsKnown.slice(0, 4), [0, 0, 2, 2]);
+  assert.deepEqual(grantedSpells, [{ name: 'Mage Hand', level: 3 }]);
+  assert.deepEqual(spellcasting.spellsKnown.slice(0, 4), [0, 0, 3, 3]);
+  assert.deepEqual(spellcasting.spellSlots[2], [2]);
+});
+
+check('subclass grants keep their class level, and a pick or a wider list is not a grant', () => {
+  const { grantedSpells } = casterSubclass({
+    additionalSpells: [{
+      prepared: { 3: ['aid|xphb', { choose: 'level=0|class=Wizard' }], 5: ['fireball|xphb'] },
+      innate: { 3: { daily: { 1: ['fireball|xphb'] } } },
+      expanded: { s1: ['bane'] }
+    }]
+  });
+  assert.deepEqual(grantedSpells, [{ name: 'Aid', level: 3 }, { name: 'Fireball', level: 3 }]);
+  assert.deepEqual(casterSubclass({ additionalSpells: [{ expanded: { s1: ['bane'] } }] }).grantedSpells, []);
+  assert.equal(casterSubclass({}).grantedSpells, undefined);
+});
+
+check('a spell pick is a choice, twins are one line, and a wizard writes theirs in the spellbook', () => {
+  const known = { 5: [{ choose: 'level=0;1;2;3|class=Wizard|school=A' }], 3: [{ choose: 'level=0;1' }, { choose: 'level=0;1' }] };
+  assert.deepEqual(casterSubclass({ additionalSpells: [{ known }] }).spellChoices.map(({ id, ...rest }) => rest), [
+    { level: 3, spellLevels: [0, 1], count: 2 },
+    { level: 5, spellLevels: [0, 1, 2, 3], classes: ['Wizard'], schools: ['Abjuration'], count: 1 }
+  ]);
+  const [first] = readSubclassSpellChoices([{ known }], { idPrefix: 'x', className: 'Wizard' });
+  assert.deepEqual([first.spellLevels, first.spellbook], [[1], true]);
+});
+
+check('a wider list is kept apart from the grants', () => {
+  assert.deepEqual(casterSubclass({ additionalSpells: [{ expanded: { s1: ['bane'], 3: [{ all: 'level=0' }] } }] }).expandedSpells, [{ name: 'Bane' }]);
+});
+
+check('several spell blocks are lists to choose between', () => {
+  const { grantedSpells } = casterSubclass({
+    additionalSpells: [{ name: 'Arid Land', prepared: { 3: ['blur'] } }, { innate: { 3: ['druidcraft#c'] } }]
+  });
+  assert.deepEqual(grantedSpells.map((grant) => grant.option), ['Arid Land', 'Druidcraft']);
+});
+
+check('a subclass that states an ability and no slots is not a caster', () => {
+  assert.equal(casterSubclass({}).spellcasting, undefined);
+});
+
 check('a category the player still resolves is written as the phrase the builder reads', () => {
   const cls = onlyClass(barbarian({
     startingEquipment: {
@@ -230,7 +294,7 @@ check('several alternatives keep their pairing, so a multi-item alternative nest
     }
   }));
   assert.equal(cls.equipmentOptions[0].length, 2);
-  assert.deepEqual(cls.equipmentOptions[0][0].contents.map((option) => option.name), ['Shield']);
+  assert.deepEqual(cls.equipmentOptions[0][0].contents.map((option) => option.name), ['Longsword', 'Shield']);
 });
 
 check('items granted outright are separate slots, not contents of the first', () => {
@@ -248,6 +312,19 @@ check('items granted outright are separate slots, not contents of the first', ()
 check('a coin value is gold, in gold pieces', () => {
   const cls = onlyClass(barbarian({ startingEquipment: { default: [''], defaultData: [{ _: [{ value: 1000 }] }] } }));
   assert.deepEqual(cls.equipmentOptions[0][0], { name: '10 gp', type: 'gold' });
+});
+
+check('the printed amount wins over a coin value that disagrees with it', () => {
+  const cls = onlyClass(barbarian({ startingEquipment: {
+    entries: ['Choose A or B: (A) Shield, 7 GP; or (B) 110 GP'],
+    defaultData: [{ A: [{ item: 'shield|FIX' }, { value: 7000 }], B: [{ value: 11000 }] }]
+  } }));
+  assert.deepEqual([cls.equipmentOptions[0][0].contents[1].name, cls.equipmentOptions[0][1].name], ['7 gp', '110 gp']);
+});
+
+check('a container keeps the coins inside it', () => {
+  const cls = onlyClass(barbarian({ startingEquipment: { defaultData: [{ _: [{ item: 'pouch|FIX', containsValue: 1000 }] }] } }));
+  assert.equal(cls.equipmentOptions[0][0].name, 'Pouch containing 10 gp');
 });
 
 check('a single primary ability is a value and two are a list', () => {

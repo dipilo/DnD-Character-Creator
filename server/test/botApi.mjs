@@ -120,6 +120,32 @@ async function scenario(dbUrl) {
   const d = derived.json?.sheet ?? {};
   check('proficiency bonus is +3 at 5th', d.proficiencyBonus === 3, d.proficiencyBonus);
   check('bonuses are applied to the scores', d.abilityScores?.dexterity === 18 && d.abilityModifiers?.dexterity === 4, JSON.stringify(d.abilityScores));
+  const { deriveSheet } = createRequire(import.meta.url)('../lib/botSheet.js');
+  const trickster = await deriveSheet({
+    classes: [{ classId: 'phb-2024-rogue', subclassId: 'phb-2024-rogue-arcane-trickster', level: 3 }],
+    abilityScores: { intelligence: 16 }
+  });
+  check('a subclass that casts has a save DC', trickster.spellcasting?.[0]?.saveDc === 13, JSON.stringify(trickster.spellcasting));
+  check('a subclass cantrip is on the sheet', trickster.spells.some((entry) => entry.name === 'Mage Hand' && entry.prepared), JSON.stringify(trickster.spells));
+  const lifeCleric = await deriveSheet({
+    classes: [{ classId: 'basic-rules-2024-cleric', subclassId: 'basic-rules-2024-cleric-life-domain', level: 3 }],
+    abilityScores: { wisdom: 16 }
+  });
+  check('a domain hands out its spells up to the level', lifeCleric.spells.map((entry) => entry.name).join() === 'Bless,Cure Wounds,Aid,Lesser Restoration', JSON.stringify(lifeCleric.spells.map((entry) => entry.name)));
+  const { loadIndex } = createRequire(import.meta.url)('../lib/botSheet.js');
+  const idOf = (name) => [...loadIndex().spells.values()].find((entry) => entry.name === name)?.id;
+  const nature = await deriveSheet({
+    classes: [{ classId: 'cleric', subclassId: 'nature', level: 1 }],
+    abilityScores: { wisdom: 16 },
+    subclassSpellSelections: { 'nature-spell-choice-0': [idOf('Shillelagh')] }
+  });
+  check('a built-in 2014 subclass grants its spells and holds the picked cantrip', nature.spells.map((entry) => entry.name.toLowerCase()).join() === 'shillelagh,animal friendship,speak with animals' && nature.spells.every((entry) => entry.prepared), JSON.stringify(nature.spells.map((entry) => entry.name)));
+  const abjurer = await deriveSheet({
+    classes: [{ classId: 'basic-rules-2024-wizard', subclassId: 'phb-2024-wizard-abjurer', level: 3 }],
+    abilityScores: { intelligence: 16 },
+    subclassSpellSelections: { 'phb-2024-wizard-abjurer-spell-choice-0': [idOf('Shield')], stale: [idOf('Fireball')] }
+  });
+  check('a spellbook pick is listed unprepared, and a stale one is not', abjurer.spells.map((entry) => `${entry.name}:${entry.prepared}`).join() === 'Shield:false', JSON.stringify(abjurer.spells.map((entry) => entry.name)));
   const rapier = (d.attacks ?? []).find((entry) => entry.name === 'Rapier');
   check('an equipped weapon gets a row; finesse picks Dex', rapier?.attackBonus === 7 && rapier.damage === '1d8+4 piercing' && rapier.ability === 'dexterity', JSON.stringify(rapier));
   check('an unequipped weapon does not', !(d.attacks ?? []).some((entry) => entry.name === 'Shortbow'), JSON.stringify((d.attacks ?? []).map((entry) => entry.name)));

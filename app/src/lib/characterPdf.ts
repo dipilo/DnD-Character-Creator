@@ -7,6 +7,7 @@ import {
   getRuntimeSpeciesById,
   getRuntimeSpeciesVariant,
   getRuntimeSpellById,
+  getRuntimeSpells,
   getRuntimeSubclass
 } from '@/data';
 import {
@@ -21,6 +22,9 @@ import {
   resolveCharacterEquipment
 } from '@/lib/builderRules';
 import type { AbilityScores, Character, Equipment, Feature } from '@/types/dnd';
+import { isGrantedSpell, isSameSpell, resolveSubclassSpellEntries } from '@/lib/featGrants';
+import { COIN_UNITS, getCoins } from '@/lib/sheetPlayState';
+import { creditStartingCoins, splitStartingCoins, withoutCoinLines } from '@/lib/startingCoins';
 import type { PDFForm, PDFImage } from 'pdf-lib';
 
 const abilityFieldMap: Record<keyof AbilityScores, { score: string; modifier: string; save: string }> = {
@@ -430,7 +434,7 @@ const buildFeatureLines = ({
   return lines;
 };
 
-export const exportCharacterToFillablePdf = async (character: Character) => {
+export const exportCharacterToFillablePdf = async (stored: Character) => {
   const [templateResponse, pdfLib] = await Promise.all([
     fetch('/5E_CharacterSheet_Fillable.pdf'),
     import('pdf-lib')
@@ -445,21 +449,22 @@ export const exportCharacterToFillablePdf = async (character: Character) => {
   const pdf = await PDFDocument.load(templateBytes);
   const form = pdf.getForm();
 
-  const species = getRuntimeSpeciesById(character.speciesId);
-  const variant = character.variantId ? getRuntimeSpeciesVariant(character.speciesId, character.variantId) : undefined;
-  const background = getRuntimeBackgroundById(character.backgroundId);
+  const species = getRuntimeSpeciesById(stored.speciesId);
+  const variant = stored.variantId ? getRuntimeSpeciesVariant(stored.speciesId, stored.variantId) : undefined;
+  const background = getRuntimeBackgroundById(stored.backgroundId);
   const resolvedClasses = resolveCharacterClasses({
-    classes: character.classes,
+    classes: stored.classes,
     getClassById: getRuntimeClassById,
     getSubclassById: getRuntimeSubclass
   });
   const resolvedEquipment = resolveCharacterEquipment({
-    equipment: character.equipment,
+    equipment: stored.equipment,
     getEquipmentById: getRuntimeEquipmentById,
     findEquipmentByName: (equipmentName) => getRuntimeEquipment().find((entry) => entry.name.toLowerCase().replaceAll(/[^a-z0-9]+/g, ' ').trim() === equipmentName.toLowerCase().replaceAll(/[^a-z0-9]+/g, ' ').trim()),
     getClassById: getRuntimeClassById,
     getBackgroundById: getRuntimeBackgroundById
   });
+  const character = creditStartingCoins(stored, resolvedEquipment);
   const selectedFeats = character.feats.map((featId) => getRuntimeFeatById(featId)).filter(isDefined);
   const derivedProficiencies = deriveCharacterProficiencies({
     character,
@@ -517,7 +522,7 @@ export const exportCharacterToFillablePdf = async (character: Character) => {
   }).join(' / '));
   setTextField(form, 'Background', background?.name);
   setTextField(form, 'Race', variant ? `${species?.name ?? ''} (${variant.name})`.trim() : species?.name);
-  setTextField(form, 'Alignment', character.notes ? truncate(character.notes, 60) : undefined);
+  setTextField(form, 'Alignment', character.alignment);
   setTextField(form, 'ProfBonus', formatSigned(proficiencyBonus));
   setTextField(form, 'AC', String(derivedArmor.value));
   setTextField(form, 'Initiative', formatSigned(getAbilityModifier(displayedAbilityScores.dexterity)));
@@ -574,13 +579,17 @@ export const exportCharacterToFillablePdf = async (character: Character) => {
   setTextField(form, 'AttacksSpellcasting', joinLines(attackSummaryLines, 1000));
 
   const equipmentLines = [
-    ...resolvedEquipment.map((entry) => {
+    ...withoutCoinLines(resolvedEquipment).map((entry) => {
       const quantitySuffix = entry.quantity > 1 ? ` x${entry.quantity}` : '';
       return `${entry.name}${quantitySuffix}`;
     }),
-    ...(background?.equipment.map((entry) => entry.name) ?? [])
+    ...(background?.equipment.map((entry) => splitStartingCoins(entry.name).label) ?? [])
   ];
   setTextField(form, 'Equipment', joinLines(equipmentLines, 1400));
+  for (const unit of COIN_UNITS) {
+    const amount = getCoins(character, unit);
+    if (amount > 0) setTextField(form, unit.toUpperCase(), String(amount));
+  }
 
   const proficiencyLines = [
     derivedProficiencies.languages.length > 0 ? `Languages: ${derivedProficiencies.languages.join(', ')}` : '',
@@ -611,7 +620,7 @@ export const exportCharacterToFillablePdf = async (character: Character) => {
   setTextField(form, 'Hair', character.appearance?.hair);
   setTextField(form, 'FactionName', character.faction?.name);
   setTextField(form, 'Backstory', character.personality?.backstory);
-  setTextField(form, 'Allies', character.personality?.bonds || character.notes);
+  setTextField(form, 'Allies', character.notes || character.personality?.bonds);
   setTextField(form, 'Treasure', joinLines(equipmentLines.slice(0, 20), 1000));
 
   const portraitImage = await decodeImageSource(character.portrait?.imageDataUrl || character.avatar);
@@ -650,18 +659,26 @@ export const exportCharacterToFillablePdf = async (character: Character) => {
     }
   });
 
-  const spellEntries = character.spells
+  const subclassSpells = resolveSubclassSpellEntries(resolvedClasses, character, getRuntimeSpells());
+  const pickedSpells = character.spells
     .map((entry) => {
       const spell = getRuntimeSpellById(entry.spellId);
-      return spell ? { spell, entry } : undefined;
+      return spell
+        ? { spell, prepared: entry.prepared || entry.alwaysPrepared || isGrantedSpell(subclassSpells, spell.name) }
+        : undefined;
     })
-    .filter(isDefined)
+    .filter(isDefined);
+  const grantedSpells = subclassSpells
+    .filter((entry) => !pickedSpells.some(({ spell }) => isSameSpell(entry, spell.name)))
+    .map(({ spell, spellbook }) => (spell ? { spell, prepared: !spellbook } : undefined))
+    .filter(isDefined);
+  const spellEntries = [...pickedSpells, ...grantedSpells]
     .sort((left, right) => left.spell.level - right.spell.level || left.spell.name.localeCompare(right.spell.name))
-    .map(({ spell, entry }) => {
+    .map(({ spell, prepared }) => {
       const levelLabel = spell.level === 0 ? 'C' : `L${spell.level}`;
       return {
         value: `${levelLabel}: ${spell.name}`,
-        prepared: entry.prepared || entry.alwaysPrepared || false
+        prepared
       };
     });
 

@@ -7,7 +7,7 @@
     "aliases": [],
     "description": "Imported from 5etools data (source BGG).",
     "origin": "imported-json",
-    "importedAt": "2026-11-09T21:44:05.557Z",
+    "importedAt": "2026-12-30T06:42:28.743Z",
     "parser": "5etools-adapter",
     "visibility": "private"
   },
@@ -64,6 +64,18 @@
             "source": "Bigby Presents: Glory of the Giants"
           }
         ],
+        "grantedSpells": [
+          {
+            "name": "Druidcraft",
+            "level": 3,
+            "option": "Druidcraft"
+          },
+          {
+            "name": "Thaumaturgy",
+            "level": 3,
+            "option": "Thaumaturgy"
+          }
+        ],
         "source": "Bigby Presents: Glory of the Giants",
         "sourceId": "bigbys"
       }
@@ -91,7 +103,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 10 gp",
             "type": "gear"
           },
           {
@@ -167,7 +179,7 @@
             "type": "gear"
           },
           {
-            "name": "Pouch",
+            "name": "Pouch containing 10 gp",
             "type": "gear"
           }
         ],
