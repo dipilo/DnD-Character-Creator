@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Eye, EyeOff, Loader2, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,13 +8,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@/components/ui/separator';
 import { Textarea } from '@/components/ui/textarea';
 import { DIE_DESCRIPTIONS, KOB_STAT_IDS, getStatName, kob } from '@/data/gameSystems/kidsOnBikes/rules';
+import { confirmScope } from '@/store/unsavedWork';
 import type { PoweredCharacterAspect, PoweredCharacterData, PoweredCharacterFear } from '@/lib/api';
+import { isChanged, useUnsavedWork } from '@/hooks/useUnsavedWork';
 import { AspectRoller } from './PoweredCharacterCard';
 
 interface PoweredCharacterEditorProps {
   initial: PoweredCharacterData;
   saving: boolean;
-  onSave: (data: PoweredCharacterData) => void;
+  onSave: (data: PoweredCharacterData) => Promise<boolean>;
   onCancel: () => void;
 }
 
@@ -27,6 +29,18 @@ function newId(): string {
 /** A face-down Aspect or Fear reaches no player, so this is the only screen it appears on. */
 export function PoweredCharacterEditor({ initial, saving, onSave, onCancel }: Readonly<PoweredCharacterEditorProps>) {
   const [draft, setDraft] = useState<PoweredCharacterData>(initial);
+  const [opened] = useState(initial);
+  const scope = useId();
+  useUnsavedWork({
+    scope,
+    dirty: isChanged(draft, opened),
+    title: `Save ${draft.name.trim() || 'this character'}?`,
+    description: 'Your changes have not been saved.',
+    save: () => onSave(draft),
+  });
+  const handleCancel = async () => {
+    if (await confirmScope(scope)) onCancel();
+  };
 
   const patch = (change: Partial<PoweredCharacterData>) => setDraft((current) => ({ ...current, ...change }));
 
@@ -179,10 +193,10 @@ export function PoweredCharacterEditor({ initial, saving, onSave, onCancel }: Re
         </div>
 
         <div className="flex flex-wrap justify-end gap-2">
-          <Button type="button" variant="ghost" className="min-h-11 coarse:min-h-11" onClick={onCancel}>
+          <Button type="button" variant="ghost" className="min-h-11 coarse:min-h-11" onClick={() => void handleCancel()}>
             Cancel
           </Button>
-          <Button type="button" disabled={saving} className="min-h-11 coarse:min-h-11" onClick={() => onSave(draft)}>
+          <Button type="button" disabled={saving} className="min-h-11 coarse:min-h-11" onClick={() => void onSave(draft)}>
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             Save
           </Button>

@@ -25,6 +25,7 @@ import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCampaignGroups } from '@/hooks/useCampaignGroups';
 import { Spinner } from '@/components/ui/spinner';
+import { confirmReplaceDraft } from '@/lib/builderPrompts';
 import { useAuthStore } from '@/store/authStore';
 import { isCampaignOwner, useCampaignStore } from '@/store/campaignStore';
 import { useCharacterStore } from '@/store/characterStore';
@@ -68,7 +69,7 @@ export function PartyPage() {
   const usesBuilderState = system.id === DEFAULT_GAME_SYSTEM_ID;
 
   /** Seeds the source filter; the seat is an intent, since the character may not have synced. */
-  const handleNewCharacter = () => {
+  const handleNewCharacter = async () => {
     if (!usesBuilderState) {
       const character = createKobCharacter();
       setKobPendingSeat(character.id, { campaignId, playerId: membership?.player_id ?? null });
@@ -81,6 +82,7 @@ export function PartyPage() {
       return;
     }
 
+    if (!await confirmReplaceDraft()) return;
     resetBuilder();
     updateBuilderState({
       selectedSourceIds: allowedSourceIds,
@@ -169,7 +171,7 @@ export function PartyPage() {
             <UserRoundPlus className="h-4 w-4" />
             Attach a character
           </Button>
-          <Button onClick={handleNewCharacter}>
+          <Button onClick={() => void handleNewCharacter()}>
             <Plus className="h-4 w-4" />
             New character for this campaign
           </Button>

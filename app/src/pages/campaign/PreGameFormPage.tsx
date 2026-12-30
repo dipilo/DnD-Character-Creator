@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { kob } from '@/data/gameSystems/kidsOnBikes/rules';
+import { isChanged, useUnsavedWork } from '@/hooks/useUnsavedWork';
 import { savePreGameForm } from '@/lib/api';
 import type { PreGameFormData, PreGameFormList } from '@/lib/api';
 import { isCampaignOwner, useCampaignStore } from '@/store/campaignStore';
@@ -70,7 +71,8 @@ export function PreGameFormPage() {
           {owner ? <TabsTrigger value="everyone" className="coarse:min-h-11">Everyone</TabsTrigger> : null}
         </TabsList>
 
-        <TabsContent value="mine" className="mt-4">
+        {/* Kept mounted, or looking at the table empties a half-filled form. */}
+        <TabsContent value="mine" forceMount className="mt-4 data-[state=inactive]:hidden">
           <MyForm campaignId={campaignId} state={mine} onSaved={summary.reload} />
         </TabsContent>
 
@@ -116,24 +118,35 @@ interface MyFormEditorProps {
 
 function MyFormEditor({ campaignId, initial, onSaved }: Readonly<MyFormEditorProps>) {
   const [draft, setDraft] = useState<PreGameFormData>(initial);
+  const [saved, setSaved] = useState<PreGameFormData>(initial);
   const [saving, setSaving] = useState(false);
 
   const setList = useCallback((id: string, list: PreGameFormList) => {
     setDraft((current) => withList(current, id, list));
   }, []);
 
-  const save = () => {
+  const save = (): Promise<boolean> => {
     setSaving(true);
-    savePreGameForm(campaignId, draft)
+    return savePreGameForm(campaignId, draft)
       .then(() => {
+        setSaved(draft);
         toast.success('Your Pre-Game Form is saved.');
         onSaved();
+        return true;
       })
       .catch((e: unknown) => {
         toast.error(e instanceof Error ? e.message : 'Could not save your form.');
+        return false;
       })
       .finally(() => setSaving(false));
   };
+
+  useUnsavedWork({
+    dirty: isChanged(draft, saved),
+    title: 'Save your Pre-Game Form?',
+    description: 'Your answers have not been sent to the table.',
+    save,
+  });
 
   return (
     <div className="space-y-4">
@@ -151,7 +164,7 @@ function MyFormEditor({ campaignId, initial, onSaved }: Readonly<MyFormEditorPro
         />
       ))}
       <div className="flex justify-end">
-        <Button onClick={save} disabled={saving} className="min-h-11 coarse:min-h-11">
+        <Button onClick={() => void save()} disabled={saving} className="min-h-11 coarse:min-h-11">
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
           Save
         </Button>

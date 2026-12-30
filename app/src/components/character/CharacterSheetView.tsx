@@ -12,6 +12,7 @@ import {
   getRuntimeSubclass,
   useContentLibrary
 } from '@/data';
+import { CharacterPortrait } from '@/components/character/CharacterPortrait';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -579,6 +580,7 @@ export function CharacterSheetView({
           top of a pinned rail leaves no room for the thing being read. */}
       <div className="flex flex-wrap items-center gap-3 sm:gap-4">
         {leading}
+        <CharacterPortrait character={character} className="size-20 short:size-14" />
         <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-bold sm:text-3xl short:text-xl">{character.name}</h1>
           <p className="text-muted-foreground short:hidden">

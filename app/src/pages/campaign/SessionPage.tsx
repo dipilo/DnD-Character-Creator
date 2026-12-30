@@ -166,7 +166,7 @@ export function SessionPage() {
           <CardContent className="space-y-1">
             {closed.map((entry) => (
               <p key={entry.id} className="text-sm text-muted-foreground">
-                {entry.name || 'Session'} — {formatTime(entry.started_at)}
+                {entry.name || 'Session'}, {formatTime(entry.started_at)}
                 {entry.ended_at ? ` to ${formatTime(entry.ended_at)}` : ''}
               </p>
             ))}

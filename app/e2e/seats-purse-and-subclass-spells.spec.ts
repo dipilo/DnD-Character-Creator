@@ -163,8 +163,7 @@ test('a level 10 Fathomless knows the tentacles', async ({ page }) => {
 test('alignment is set in the builder and changed on the sheet', async ({ page }) => {
   await seed(page, { classId: 'cleric', backgroundId: 'hermit' });
   await openStep(page, /Review/);
-  await page.getByRole('combobox', { name: 'Alignment' }).click();
-  await page.getByRole('option', { name: 'Chaotic Good' }).click();
+  await page.getByText('Chaotic Good', { exact: true }).click();
   const exported = page.waitForEvent('download');
   await page.getByRole('button', { name: /PDF/ }).first().click();
   const pdf = await PDFDocument.load(await readFile(await (await exported).path()));
@@ -172,10 +171,8 @@ test('alignment is set in the builder and changed on the sheet', async ({ page }
   await page.getByRole('button', { name: /^Save/ }).first().click();
   await page.waitForURL(/character\//);
   await page.getByRole('tab', { name: 'Description' }).click();
-  const alignment = page.getByRole('combobox', { name: 'Alignment' });
-  await expect(alignment).toHaveText('Chaotic Good');
-  await alignment.click();
-  await page.getByRole('option', { name: 'Neutral', exact: true }).click();
+  await expect(page.getByRole('radio', { name: 'Chaotic Good' })).toBeChecked();
+  await page.getByText('Neutral', { exact: true }).click();
   await expect.poll(() => page.evaluate(() => window.localStorage.getItem('dnd-character-storage'))).toContain('"alignment":"Neutral"');
   expect(await pageScrollsSideways(page)).toBe(false);
 });

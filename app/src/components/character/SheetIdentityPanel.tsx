@@ -1,5 +1,6 @@
 // Hands a patch back through the one optional `onChange`, like every sheet panel.
-import { AlignmentSelect } from '@/components/character/AlignmentSelect';
+import { AlignmentPicker } from '@/components/character/AlignmentPicker';
+import { PortraitField } from '@/components/character/CharacterPortrait';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -43,12 +44,20 @@ export function SheetIdentityPanel({
       </CardHeader>
       <CardContent className="space-y-3">
         {onChange ? (
-          <AlignmentSelect
-            id="identity-alignment"
-            value={character.alignment}
-            labelClassName={LABEL_CLASS}
-            onChange={(alignment) => onChange({ alignment })}
-          />
+          <>
+            <PortraitField
+              id="identity-portrait"
+              character={character}
+              labelClassName={LABEL_CLASS}
+              onChange={onChange}
+            />
+            <AlignmentPicker
+              id="identity-alignment"
+              value={character.alignment}
+              labelClassName={LABEL_CLASS}
+              onChange={(alignment) => onChange({ alignment })}
+            />
+          </>
         ) : null}
         {!onChange && character.alignment ? (
           <div>

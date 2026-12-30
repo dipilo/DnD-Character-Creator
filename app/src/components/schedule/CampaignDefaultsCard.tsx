@@ -18,6 +18,7 @@ import {
   type Campaign,
   type CampaignPermissions,
 } from '@/lib/api';
+import { isChanged, useUnsavedWork } from '@/hooks/useUnsavedWork';
 import { AUTO_CLAIM_MODES } from '@/lib/autoClaim';
 import { DEFAULT_MEMBER_PERMISSIONS } from '@/store/campaignStore';
 
@@ -30,14 +31,18 @@ interface CampaignDefaultsCardProps {
   readonly onCampaignChange: (campaign: Campaign) => void;
 }
 
+function storedMemberDefaults(campaign: Campaign): CampaignPermissions {
+  return campaign.default_member_permissions
+    ? parsePermissionBlob(campaign.default_member_permissions)
+    : { ...DEFAULT_MEMBER_PERMISSIONS };
+}
+
 /** Defaults apply on the way in, never retroactively. */
 function DefaultsForm({ campaign, canEdit, onCampaignChange }: Readonly<CampaignDefaultsCardProps & { campaign: Campaign }>) {
   const [systemId, setSystemId] = useState<GameSystemId>(getGameSystem(campaign.system_id).id);
   // Shown as the built-in default, or an owner "saves" toggles the server floor grants.
   const [memberDefaults, setMemberDefaults] = useState<CampaignPermissions>(
-    () => (campaign.default_member_permissions
-      ? parsePermissionBlob(campaign.default_member_permissions)
-      : { ...DEFAULT_MEMBER_PERMISSIONS }),
+    () => storedMemberDefaults(campaign),
   );
   const [inviteDefaults, setInviteDefaults] = useState<CampaignPermissions>(
     () => parsePermissionBlob(campaign.default_invite_permissions),
@@ -46,21 +51,43 @@ function DefaultsForm({ campaign, canEdit, onCampaignChange }: Readonly<Campaign
   const asksCharacterEdit = Boolean(campaign.requests_character_edit);
   const autoClaim = campaign.default_auto_claim_seats ?? UNSET;
 
-  const save = async (run: () => Promise<Campaign>, what: string) => {
-    if (busy) return;
+  const save = async (run: () => Promise<Campaign>, what: string): Promise<boolean> => {
+    if (busy) return false;
     setBusy(true);
-    run()
+    return run()
       .then((updated) => {
         onCampaignChange(updated);
         toast.success(`${what} saved`);
+        return true;
       })
       .catch((e: unknown) => {
         toast.error(`Could not save ${what.toLowerCase()}`, {
           description: e instanceof Error ? e.message : undefined,
         });
+        return false;
       })
       .finally(() => setBusy(false));
   };
+
+  const saveSystem = () => save(() => setCampaignSystem(campaign.id, systemId), 'Game');
+  const saveMemberDefaults = () => save(() => setCampaignDefaultPermissions(campaign.id, 'member', memberDefaults), 'Member defaults');
+  const saveInviteDefaults = () => save(() => setCampaignDefaultPermissions(campaign.id, 'invite', inviteDefaults), 'Invite defaults');
+  const pendingSaves = [
+    systemId === getGameSystem(campaign.system_id).id ? null : saveSystem,
+    isChanged(memberDefaults, storedMemberDefaults(campaign)) ? saveMemberDefaults : null,
+    isChanged(inviteDefaults, parsePermissionBlob(campaign.default_invite_permissions)) ? saveInviteDefaults : null,
+  ].filter((run) => run !== null);
+  useUnsavedWork({
+    dirty: canEdit && pendingSaves.length > 0,
+    title: 'Save the campaign defaults?',
+    description: 'Your changes to this campaign have not been saved.',
+    save: async () => {
+      for (const run of pendingSaves) {
+        if (!(await run())) return false;
+      }
+      return true;
+    },
+  });
 
   return (
     <CardContent className="space-y-6">
@@ -86,7 +113,7 @@ function DefaultsForm({ campaign, canEdit, onCampaignChange }: Readonly<Campaign
               variant="secondary"
               className="min-h-11"
               disabled={busy || systemId === getGameSystem(campaign.system_id).id}
-              onClick={() => save(() => setCampaignSystem(campaign.id, systemId), 'Game')}
+              onClick={() => void saveSystem()}
             >
               Save
             </Button>
@@ -166,7 +193,7 @@ function DefaultsForm({ campaign, canEdit, onCampaignChange }: Readonly<Campaign
             variant="secondary"
             className="min-h-11"
             disabled={busy}
-            onClick={() => save(() => setCampaignDefaultPermissions(campaign.id, 'member', memberDefaults), 'Member defaults')}
+            onClick={() => void saveMemberDefaults()}
           >
             Save member defaults
           </Button>
@@ -193,7 +220,7 @@ function DefaultsForm({ campaign, canEdit, onCampaignChange }: Readonly<Campaign
             variant="secondary"
             className="min-h-11"
             disabled={busy}
-            onClick={() => save(() => setCampaignDefaultPermissions(campaign.id, 'invite', inviteDefaults), 'Invite defaults')}
+            onClick={() => void saveInviteDefaults()}
           >
             Save invite defaults
           </Button>

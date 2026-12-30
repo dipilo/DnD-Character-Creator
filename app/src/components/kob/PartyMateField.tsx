@@ -31,7 +31,7 @@ interface PartyMateFieldProps {
 }
 
 function describe(connection: CampaignConnection): string {
-  return connection.detail ? `${connection.name} — ${connection.detail}` : connection.name;
+  return connection.detail ? `${connection.name}, ${connection.detail}` : connection.name;
 }
 
 /** `who` is what survives when that person leaves the table. */
@@ -81,7 +81,7 @@ export function PartyMateField({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={FREE_TEXT_VALUE}>Someone else — type a name</SelectItem>
+            <SelectItem value={FREE_TEXT_VALUE}>Someone else (type a name)</SelectItem>
             {renderGroup('Your group', shared)}
             {renderGroup(shared.length > 0 ? 'Elsewhere at this table' : 'At this table', rest)}
           </SelectContent>

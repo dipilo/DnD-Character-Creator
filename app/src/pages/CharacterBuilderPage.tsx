@@ -9,6 +9,10 @@ import { toast } from 'sonner';
 import { getRuntimeClassById, getRuntimeSubclass } from '@/data';
 import { matchesCharacterClassEntry, removeCharacterClasses } from '@/lib/builderRules';
 import { builderStepIdForPath, builderSteps, outstandingByBuilderStep } from '@/lib/builderSteps';
+import { hasUnsavedEdits } from '@/lib/builderDraft';
+import { confirmReplaceDraft, editSessionPrompt, saveDraftFromPrompt } from '@/lib/builderPrompts';
+import { buildReviewCharacter } from '@/lib/builderSession';
+import { useUnsavedWork } from '@/hooks/useUnsavedWork';
 import { useAdvancementTasks } from '@/hooks/useAdvancementTasks';
 import { AdvancementTasks } from '@/components/character/AdvancementTasks';
 import { LeftoverChoices } from '@/components/builder/LeftoverChoices';
@@ -22,7 +26,7 @@ function describeSubclassLine(
 ) {
   if (!cls) return 'Class not in the current content library';
   if (subclass) {
-    return level >= cls.subclassLevel ? subclass.name : `${subclass.name} — unlocks at level ${cls.subclassLevel}`;
+    return level >= cls.subclassLevel ? subclass.name : `${subclass.name}, unlocks at level ${cls.subclassLevel}`;
   }
   return level >= cls.subclassLevel ? 'No subclass chosen' : `Subclass unlocks at level ${cls.subclassLevel}`;
 }
@@ -138,13 +142,35 @@ export function CharacterBuilderPage() {
     });
   };
 
-  const handleResetBuilder = () => {
+  const handleResetBuilder = async () => {
+    if (!await confirmReplaceDraft('Keep editing')) return;
     const returnTo = remoteEditing
       ? `/campaign/${remoteEditing.campaignId}/party/${remoteEditing.id}`
       : editedCharacter && `/character/${editedCharacter.id}`;
     resetBuilder();
     if (returnTo) navigate(returnTo);
   };
+
+  // Read from the store, not this render: Review saves and navigates in one go. An unfinished new
+  // character isn't asked about, since it stays on this device and My Characters offers it back.
+  const isEditSession = Boolean(editedCharacter || remoteEditing);
+  useUnsavedWork({
+    dirty: () => {
+      const { builderState: current } = useCharacterStore.getState();
+      return current.editingCharacterId || current.remoteEditing
+        ? hasUnsavedEdits(current)
+        : Boolean(buildReviewCharacter(current).character);
+    },
+    staysOpenOn: (pathname) => pathname.startsWith('/builder'),
+    survivesReload: !remoteEditing,
+    ...(isEditSession ? editSessionPrompt() : {
+      title: `Create ${builderState.character.name?.trim() || 'this character'}?`,
+      description: 'It is ready but not created yet. As a draft it stays on this device only.',
+      save: saveDraftFromPrompt,
+      saveLabel: 'Create character',
+      discardLabel: 'Keep as draft',
+    }),
+  });
 
   useEffect(() => {
     if (routeStepId) setBuilderStep(routeStepId);
@@ -181,7 +207,7 @@ export function CharacterBuilderPage() {
             </p>
           </div>
           <h1 className="hidden text-lg font-bold short:block">Character Builder</h1>
-          <Button variant="outline" size="sm" onClick={handleResetBuilder} className="w-fit">
+          <Button variant="outline" size="sm" onClick={() => void handleResetBuilder()} className="w-fit">
             {resetButtonLabel}
           </Button>
         </div>

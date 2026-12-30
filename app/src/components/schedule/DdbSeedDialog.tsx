@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import type { Player } from '@/lib/api';
+import { confirmReplaceDraft } from '@/lib/builderPrompts';
 import { seedCharacterFromDdbJson } from '@/lib/ddbImport';
 import { useCharacterStore } from '@/store/characterStore';
 
@@ -37,8 +38,9 @@ export function DdbSeedDialog({
 
   const result = useMemo(() => seedCharacterFromDdbJson(player?.ddb_json), [player?.ddb_json]);
 
-  const handleStart = () => {
+  const handleStart = async () => {
     if (!result || !player) return;
+    if (!await confirmReplaceDraft()) return;
     resetBuilder();
     updateBuilderState({
       selectedSourceIds: allowedSourceIds,
@@ -85,7 +87,7 @@ export function DdbSeedDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button onClick={handleStart} disabled={!result}>Open in the builder</Button>
+          <Button onClick={() => void handleStart()} disabled={!result}>Open in the builder</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

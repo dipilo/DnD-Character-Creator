@@ -655,6 +655,8 @@ export interface BuilderState {
   editingCharacterId?: string;
   /** No local copy to write, so Review `PUT`s against the version it read. */
   remoteEditing?: RemoteEditTarget;
+  /** `fingerprintDraft` as the character was opened, so leaving knows whether to ask. */
+  editBaseline?: string;
   /** Seeds `selectedSourceIds`; saving records the seat as pending for the sync layer. */
   forCampaignId?: number;
   forPlayerId?: number;

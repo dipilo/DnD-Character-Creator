@@ -35,7 +35,7 @@ export function AppearanceMenu() {
       <PopoverContent align="end" className="w-80 max-w-[calc(100vw-1.5rem)] space-y-4">
         <div>
           <p className="text-sm font-medium">Theme</p>
-          <p className="text-xs text-muted-foreground">Each game brings its own colours.</p>
+          <p className="text-xs text-muted-foreground">Each game brings its own colors.</p>
         </div>
 
         <div className="space-y-1">
@@ -107,7 +107,7 @@ export function AppearanceMenu() {
             disabled={accentHue === null}
           >
             <RotateCcw className="h-4 w-4" />
-            Use the game's own colour
+            Use the game's own color
           </Button>
         </div>
       </PopoverContent>

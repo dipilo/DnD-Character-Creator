@@ -6,6 +6,7 @@ import type { Campaign } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { SourceFilterBar } from '@/components/SourceFilterBar';
+import { useUnsavedWork } from '@/hooks/useUnsavedWork';
 import { getContentSourceLabel } from '@/data/librarySources';
 import { getGameSystem } from '@/data/gameSystems';
 import { useCampaignStore } from '@/store/campaignStore';
@@ -22,26 +23,36 @@ export function CampaignSourcesCard({ campaign, canEdit }: Readonly<CampaignSour
   const [draft, setDraft] = useState<string[] | null>(null);
   const [saving, setSaving] = useState(false);
 
-  if (!campaign) return null;
-  // The registry answers whether this game has a library, so no file edit per system.
-  if (!getGameSystem(campaign.system_id).hasSelectableSources) return null;
-
   const stored = parseAllowedSourceIds(campaign);
   const selected = draft ?? stored;
   const dirty = draft !== null && JSON.stringify(draft) !== JSON.stringify(stored);
 
-  const handleSave = async () => {
+  const handleSave = async (): Promise<boolean> => {
+    if (!campaign) return false;
     setSaving(true);
     try {
       upsertCampaign(await setCampaignSources(campaign.id, selected));
       setDraft(null);
       toast.success('Campaign sources updated');
+      return true;
     } catch (e) {
       toast.error('Could not save the sources', { description: e instanceof Error ? e.message : undefined });
+      return false;
     } finally {
       setSaving(false);
     }
   };
+
+  useUnsavedWork({
+    dirty,
+    title: 'Save the campaign sources?',
+    description: 'Your changes to the allowed books have not been saved.',
+    save: handleSave,
+  });
+
+  if (!campaign) return null;
+  // The registry answers whether this game has a library, so no file edit per system.
+  if (!getGameSystem(campaign.system_id).hasSelectableSources) return null;
 
   const plural = stored.length === 1 ? '' : 's';
   const summary = stored.length === 0
@@ -64,7 +75,7 @@ export function CampaignSourcesCard({ campaign, canEdit }: Readonly<CampaignSour
               defaultActions={false}
             />
             <div className="flex flex-wrap items-center gap-2">
-              <Button size="sm" variant="secondary" onClick={handleSave} disabled={!dirty || saving}>
+              <Button size="sm" variant="secondary" onClick={() => void handleSave()} disabled={!dirty || saving}>
                 {saving ? 'Saving...' : 'Save sources'}
               </Button>
               {dirty ? (

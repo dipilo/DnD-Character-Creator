@@ -1,9 +1,11 @@
 import { Suspense, lazy } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { Navigate, Route, RouterProvider, Routes, createBrowserRouter } from 'react-router-dom';
 // The `/react` entry, not `/next`: this is a Vite SPA. It patches history, so it counts a
 // react-router navigation without being given the router.
 import { Analytics } from '@vercel/analytics/react';
+import { AppError } from '@/components/AppError';
 import { Layout } from '@/components/Layout';
+import { UnsavedWorkGuard } from '@/components/UnsavedWorkGuard';
 import { RequireAuth } from '@/components/auth/RequireAuth';
 import { HomePage } from '@/pages/HomePage';
 import { Toaster } from '@/components/ui/sonner';
@@ -61,90 +63,100 @@ function RouteFallback() {
   );
 }
 
+function AppRoutes() {
+  return (
+    <>
+      <Layout>
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/content/import" element={<ImportContentPage />} />
+            <Route path="/homebrew" element={<HomebrewHubPage />} />
+            <Route path="/characters" element={<MyCharactersPage />} />
+            {/* A character granted to this account by name, which may sit at no campaign at all. */}
+            <Route path="/characters/shared/:characterId" element={<SharedWithYouPage />} />
+            <Route path="/dice" element={<DiceRollerPage />} />
+            <Route path="/spells/:spellId" element={<SpellReferencePage />} />
+            <Route path="/builder" element={<CharacterBuilderPage />}>
+              <Route index element={<Navigate to="species" replace />} />
+              <Route path="species" element={<SpeciesSelection />} />
+              <Route path="species/:speciesId" element={<SpeciesDetails />} />
+              <Route path="class" element={<ClassSelection />} />
+              <Route path="class/:classId" element={<ClassDetails />} />
+              <Route path="subclass" element={<SubclassSelection />} />
+              <Route path="subclass/:classId/:subclassId" element={<SubclassDetails />} />
+              <Route path="background" element={<BackgroundSelection />} />
+              <Route path="background/:backgroundId" element={<BackgroundDetails />} />
+              <Route path="ability-scores" element={<AbilityScoresPage />} />
+              <Route path="advancements" element={<FeatsSelectionPage />} />
+              <Route path="spells" element={<SpellsSelectionPage />} />
+              <Route path="feats" element={<Navigate to="/builder/advancements" replace />} />
+              <Route path="equipment" element={<EquipmentSelectionPage />} />
+              <Route path="review" element={<ReviewPage />} />
+            </Route>
+            <Route path="/character/:id" element={<CharacterSheetPage />} />
+            {/* Outside every guard, like the invite landing page and for the same reason: a
+                public character is readable signed out, and that is what `public` means. */}
+            <Route path="/shared/:token" element={<SharedCharacterPage />} />
+
+            <Route path="/kob" element={<KobCharactersPage />} />
+            <Route path="/kob/builder" element={<KobCharactersPage />} />
+            <Route path="/kob/builder/:characterId" element={<KobBuilderPage />} />
+            <Route path="/kob/character/:characterId" element={<KobSheetPage />} />
+
+            {/* Campaign-scoped routes are the ones Phase 3's guard was written for. The invite
+                landing page is deliberately outside it: an invite reaches someone who has no
+                account yet. */}
+            <Route path="/invite/:token" element={<InviteLandingPage />} />
+            <Route
+              path="/campaigns"
+              element={
+                <RequireAuth>
+                  <CampaignsPage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/campaign/:campaignId"
+              element={
+                <RequireAuth>
+                  <CampaignLayout />
+                </RequireAuth>
+              }
+            >
+              <Route index element={<Navigate to="schedule" replace />} />
+              <Route path="schedule" element={<SchedulePage />} />
+              <Route path="roster" element={<RosterPage />} />
+              <Route path="party" element={<PartyPage />} />
+              <Route path="session" element={<SessionPage />} />
+              <Route path="party/:characterId" element={<CampaignCharacterPage />} />
+              <Route path="party/:characterId/edit" element={<CampaignCharacterEditPage />} />
+              <Route path="groups" element={<GroupsPage />} />
+              <Route path="members" element={<MembersPage />} />
+              <Route path="pre-game" element={<PreGameFormPage />} />
+              <Route path="powered" element={<PoweredCharacterPage />} />
+            </Route>
+
+            {/* A branch that matches no child falls through to here, so a wrong link inside a
+                campaign lands on the same page as a wrong link anywhere else. */}
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
+      </Layout>
+      <UnsavedWorkGuard />
+    </>
+  );
+}
+
+// `useBlocker` needs a data router; one splat route leaves the tree above as it was.
+const router = createBrowserRouter([{ path: '*', element: <AppRoutes />, errorElement: <AppError /> }]);
+
 function App() {
   // The `dark` class and every palette token are written by `startThemeWatcher` (main.tsx) before
   // React mounts, so nothing here has to know about the theme.
   return (
     <>
-      <BrowserRouter>
-        <Layout>
-          <Suspense fallback={<RouteFallback />}>
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/content/import" element={<ImportContentPage />} />
-              <Route path="/homebrew" element={<HomebrewHubPage />} />
-              <Route path="/characters" element={<MyCharactersPage />} />
-              {/* A character granted to this account by name, which may sit at no campaign at all. */}
-              <Route path="/characters/shared/:characterId" element={<SharedWithYouPage />} />
-              <Route path="/dice" element={<DiceRollerPage />} />
-              <Route path="/spells/:spellId" element={<SpellReferencePage />} />
-              <Route path="/builder" element={<CharacterBuilderPage />}>
-                <Route index element={<Navigate to="species" replace />} />
-                <Route path="species" element={<SpeciesSelection />} />
-                <Route path="species/:speciesId" element={<SpeciesDetails />} />
-                <Route path="class" element={<ClassSelection />} />
-                <Route path="class/:classId" element={<ClassDetails />} />
-                <Route path="subclass" element={<SubclassSelection />} />
-                <Route path="subclass/:classId/:subclassId" element={<SubclassDetails />} />
-                <Route path="background" element={<BackgroundSelection />} />
-                <Route path="background/:backgroundId" element={<BackgroundDetails />} />
-                <Route path="ability-scores" element={<AbilityScoresPage />} />
-                <Route path="advancements" element={<FeatsSelectionPage />} />
-                <Route path="spells" element={<SpellsSelectionPage />} />
-                <Route path="feats" element={<Navigate to="/builder/advancements" replace />} />
-                <Route path="equipment" element={<EquipmentSelectionPage />} />
-                <Route path="review" element={<ReviewPage />} />
-              </Route>
-              <Route path="/character/:id" element={<CharacterSheetPage />} />
-              {/* Outside every guard, like the invite landing page and for the same reason: a
-                  public character is readable signed out, and that is what `public` means. */}
-              <Route path="/shared/:token" element={<SharedCharacterPage />} />
-
-              <Route path="/kob" element={<KobCharactersPage />} />
-              <Route path="/kob/builder" element={<KobCharactersPage />} />
-              <Route path="/kob/builder/:characterId" element={<KobBuilderPage />} />
-              <Route path="/kob/character/:characterId" element={<KobSheetPage />} />
-
-              {/* Campaign-scoped routes are the ones Phase 3's guard was written for. The invite
-                  landing page is deliberately outside it: an invite reaches someone who has no
-                  account yet. */}
-              <Route path="/invite/:token" element={<InviteLandingPage />} />
-              <Route
-                path="/campaigns"
-                element={
-                  <RequireAuth>
-                    <CampaignsPage />
-                  </RequireAuth>
-                }
-              />
-              <Route
-                path="/campaign/:campaignId"
-                element={
-                  <RequireAuth>
-                    <CampaignLayout />
-                  </RequireAuth>
-                }
-              >
-                <Route index element={<Navigate to="schedule" replace />} />
-                <Route path="schedule" element={<SchedulePage />} />
-                <Route path="roster" element={<RosterPage />} />
-                <Route path="party" element={<PartyPage />} />
-                <Route path="session" element={<SessionPage />} />
-                <Route path="party/:characterId" element={<CampaignCharacterPage />} />
-                <Route path="party/:characterId/edit" element={<CampaignCharacterEditPage />} />
-                <Route path="groups" element={<GroupsPage />} />
-                <Route path="members" element={<MembersPage />} />
-                <Route path="pre-game" element={<PreGameFormPage />} />
-                <Route path="powered" element={<PoweredCharacterPage />} />
-              </Route>
-
-              {/* A branch that matches no child falls through to here, so a wrong link inside a
-                  campaign lands on the same page as a wrong link anywhere else. */}
-              <Route path="*" element={<NotFoundPage />} />
-            </Routes>
-          </Suspense>
-        </Layout>
-      </BrowserRouter>
+      <RouterProvider router={router} />
       <Toaster />
       <Analytics />
     </>

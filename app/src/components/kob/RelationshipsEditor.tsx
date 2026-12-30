@@ -17,8 +17,8 @@ interface RelationshipsEditorProps {
 }
 
 const QUESTION_KINDS: ReadonlyArray<{ value: KobRelationship['kind']; label: string }> = [
-  { value: 'positive', label: 'Someone you know — positive' },
-  { value: 'negative', label: 'Someone you know — negative' },
+  { value: 'positive', label: 'Someone you know (positive)' },
+  { value: 'negative', label: 'Someone you know (negative)' },
   { value: 'stranger', label: "Someone you don't know" },
 ];
 

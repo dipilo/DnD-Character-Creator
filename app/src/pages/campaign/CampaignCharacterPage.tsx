@@ -9,6 +9,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import { confirmReplaceDraft } from '@/lib/builderPrompts';
 import { exportCharacterToFillablePdf } from '@/lib/characterPdf';
 import { exportKobCharacterToPdf } from '@/lib/kob/characterSheetPdf';
 import { useRemoteCharacter } from '@/hooks/useRemoteCharacter';
@@ -76,12 +77,13 @@ export function CampaignCharacterPage() {
   const mayOpenBuilder = Boolean(onChange) && record !== null;
 
   // `document`, not `record.data`: an inline edit here may not have been pushed yet.
-  const openBuilderAt = (path: string) => {
+  const openBuilderAt = async (path: string) => {
     if (!record) return;
     if (systemId === 'kids-on-bikes') {
       navigate(`/campaign/${campaignId}/party/${record.id}/edit`);
       return;
     }
+    if (!await confirmReplaceDraft()) return;
     // The owner's draft comes from their cache, so the Review step writes back to the copy sync
     // owns; a granted editor has no local copy and carries the row's version instead.
     if (own && loadCharacterIntoBuilder(record.id)) {
@@ -92,7 +94,7 @@ export function CampaignCharacterPage() {
     navigate(path);
   };
 
-  const handleEditInBuilder = () => openBuilderAt('/builder/review');
+  const handleEditInBuilder = () => void openBuilderAt('/builder/review');
 
   const handleExportPDF = async () => {
     try {
@@ -118,7 +120,7 @@ export function CampaignCharacterPage() {
         leading={backToParty}
         note={<SheetNote isOwn={isOwn} mayEdit={mayEdit} saving={saving} />}
         onChange={onChange}
-        onOpenBuilder={mayOpenBuilder ? openBuilderAt : undefined}
+        onOpenBuilder={mayOpenBuilder ? (path) => void openBuilderAt(path) : undefined}
         actions={(
           <>
             {isOwn ? (

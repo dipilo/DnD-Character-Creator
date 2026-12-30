@@ -29,7 +29,7 @@ const durationLine = (spell: Spell) =>
 
 /** A ritual is a way of casting, so it belongs on the casting time rather than on a badge. */
 const castingTimeLine = (spell: Spell) => {
-  const base = spell.castingTime || '—';
+  const base = spell.castingTime || '-';
   return spell.ritual ? `${base} (Ritual)` : base;
 };
 
@@ -40,7 +40,7 @@ const scalingLine = ({ effect, level }: Spell) => {
 };
 
 export function SpellDetail({ spell }: Readonly<{ spell: Spell }>) {
-  const components = spell.components.length > 0 ? spell.components.join(', ') : '—';
+  const components = spell.components.length > 0 ? spell.components.join(', ') : '-';
   const attackOrSave = deriveSpellAttackOrSave(spell);
   const damageOrEffect = [spell.effect?.dice, deriveSpellDamageOrEffect(spell).map((effect) => effect.label).join(', ')]
     .filter(Boolean)
@@ -54,10 +54,10 @@ export function SpellDetail({ spell }: Readonly<{ spell: Spell }>) {
       <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-x-4 gap-y-3 rounded-lg border p-3">
         <Stat label="Level" value={formatSpellLevel(spell.level)} />
         <Stat label="Casting Time" value={castingTimeLine(spell)} />
-        <Stat label="Range/Area" value={spell.range || '—'} />
+        <Stat label="Range/Area" value={spell.range || '-'} />
         <Stat label="Components" value={components} />
-        <Stat label="Duration" value={durationLine(spell) || '—'} />
-        <Stat label="School" value={spell.school || '—'} />
+        <Stat label="Duration" value={durationLine(spell) || '-'} />
+        <Stat label="School" value={spell.school || '-'} />
         <Stat
           label="Attack/Save"
           value={attackOrSave.length > 0 ? attackOrSave.map((facet) => facet.label).join(', ') : 'None'}

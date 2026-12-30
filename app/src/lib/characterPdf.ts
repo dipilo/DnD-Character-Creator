@@ -1,3 +1,4 @@
+import { PORTRAIT_MAX_EDGE, toEmbeddableImage } from '@/lib/portraitImage';
 import {
   getRuntimeBackgroundById,
   getRuntimeClassById,
@@ -376,7 +377,12 @@ const decodeImageSource = async (source?: string) => {
     return { bytes, type: 'jpg' as const };
   }
 
-  return undefined;
+  // A WebP saved before uploads were converted.
+  const converted = await toEmbeddableImage(new Blob([bytes], { type: contentType }), PORTRAIT_MAX_EDGE);
+  return {
+    bytes: await (await fetch(converted)).arrayBuffer(),
+    type: converted.startsWith('data:image/png') ? 'png' as const : 'jpg' as const
+  };
 };
 
 const getRemainingSlots = (character: Character, slotsByLevel: number[]) => {

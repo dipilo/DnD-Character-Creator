@@ -87,7 +87,7 @@ export function StatSpread({ statDice, age, onChange, rollable, target = null, c
                 <SelectContent>
                   {kob.diceOrder.map((option) => (
                     <SelectItem key={option} value={option}>
-                      {option} — {DIE_DESCRIPTIONS[option]}
+                      {option}: {DIE_DESCRIPTIONS[option]}
                     </SelectItem>
                   ))}
                 </SelectContent>

@@ -12,6 +12,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { isChanged, useGuardedClose, useUnsavedWork } from '@/hooks/useUnsavedWork';
 import { GROUP_COLORS } from '@/lib/groupColors';
 import { createGroup, updateGroup, type Group } from '@/lib/api';
 import { cn } from '@/lib/utils';
@@ -41,15 +42,16 @@ function initialForm(group: Group | null): GroupForm {
   };
 }
 
-function EditorForm({ campaignId, group, onOpenChange, onSaved }: Readonly<Omit<GroupEditorDialogProps, 'open'>>) {
-  const [form, setForm] = useState<GroupForm>(() => initialForm(group));
+function EditorForm({ campaignId, group, scope, onClose, onSaved }: Readonly<Omit<GroupEditorDialogProps, 'open' | 'onOpenChange'> & { scope: string; onClose: (guarded: boolean) => void }>) {
+  const [initial] = useState<GroupForm>(() => initialForm(group));
+  const [form, setForm] = useState(initial);
   const [busy, setBusy] = useState(false);
 
   const patch = (changes: Partial<GroupForm>) => setForm((current) => ({ ...current, ...changes }));
 
-  const save = () => {
+  const save = (): Promise<boolean> => {
     const name = form.name.trim();
-    if (!name || busy) return;
+    if (!name || busy) return Promise.resolve(false);
     setBusy(true);
     const targetSize = form.targetSize.trim() === '' ? null : Number.parseInt(form.targetSize, 10);
     const changes = {
@@ -63,16 +65,27 @@ function EditorForm({ campaignId, group, onOpenChange, onSaved }: Readonly<Omit<
       : createGroup(campaignId, name, [], form.color ?? undefined).then((created) =>
           updateGroup(created.id, changes),
         );
-    write
+    return write
       .then((saved) => {
         onSaved(saved);
-        onOpenChange(false);
+        onClose(false);
+        return true;
       })
       .catch((e: unknown) => {
         toast.error('Could not save that group', { description: e instanceof Error ? e.message : undefined });
+        return false;
       })
       .finally(() => setBusy(false));
   };
+
+  const named = form.name.trim().length > 0;
+  useUnsavedWork({
+    scope,
+    dirty: isChanged(form, initial),
+    title: 'Save this group?',
+    description: named ? 'Your changes have not been saved.' : 'It needs a name before it can be saved.',
+    save: named ? save : undefined,
+  });
 
   return (
     <>
@@ -93,11 +106,11 @@ function EditorForm({ campaignId, group, onOpenChange, onSaved }: Readonly<Omit<
         </div>
 
         <fieldset className="space-y-1.5">
-          <legend className="text-sm font-medium">Colour</legend>
+          <legend className="text-sm font-medium">Color</legend>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              aria-label="No colour"
+              aria-label="No color"
               aria-pressed={form.color === null}
               onClick={() => patch({ color: null })}
               className={cn(
@@ -149,10 +162,10 @@ function EditorForm({ campaignId, group, onOpenChange, onSaved }: Readonly<Omit<
       </div>
 
       <DialogFooter>
-        <Button variant="ghost" className="min-h-11" onClick={() => onOpenChange(false)}>
+        <Button variant="ghost" className="min-h-11" onClick={() => onClose(true)}>
           Cancel
         </Button>
-        <Button className="min-h-11" disabled={busy || form.name.trim().length === 0} onClick={save}>
+        <Button className="min-h-11" disabled={busy || !named} onClick={() => void save()}>
           Save
         </Button>
       </DialogFooter>
@@ -161,11 +174,20 @@ function EditorForm({ campaignId, group, onOpenChange, onSaved }: Readonly<Omit<
 }
 
 /** Keyed on the group, so opening another remounts rather than seeding from an effect. */
-export function GroupEditorDialog({ open, group, ...rest }: Readonly<GroupEditorDialogProps>) {
+export function GroupEditorDialog({ open, group, onOpenChange, ...rest }: Readonly<GroupEditorDialogProps>) {
+  const { scope, guardedOpenChange } = useGuardedClose(onOpenChange);
   return (
-    <Dialog open={open} onOpenChange={rest.onOpenChange}>
+    <Dialog open={open} onOpenChange={guardedOpenChange}>
       <DialogContent className="sm:max-w-lg">
-        {open ? <EditorForm key={group?.id ?? 'new'} group={group} {...rest} /> : null}
+        {open ? (
+          <EditorForm
+            key={group?.id ?? 'new'}
+            group={group}
+            scope={scope}
+            onClose={(guarded) => (guarded ? guardedOpenChange : onOpenChange)(false)}
+            {...rest}
+          />
+        ) : null}
       </DialogContent>
     </Dialog>
   );

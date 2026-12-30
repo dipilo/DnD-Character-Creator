@@ -1,4 +1,6 @@
 import { useMemo, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
+import { isChanged, useUnsavedWork } from '@/hooks/useUnsavedWork';
+import { confirmScope } from '@/store/unsavedWork';
 import {
   backgroundSchema,
   classSchema,
@@ -887,6 +889,9 @@ const monsterDraftToEntry = (draft: MonsterDraft): Monster => {
   return result.data;
 };
 
+/** Changing tab unmounts the panel, so the tabs ask on its behalf. */
+const HOMEBREW_SCOPE = 'homebrew-editor';
+
 interface EditorPanelProps<T extends { id: string; name: string }, D> {
   title: string;
   description: string;
@@ -911,43 +916,54 @@ function EditorPanel<T extends { id: string; name: string }, D>({
   renderFields
 }: Readonly<EditorPanelProps<T, D>>) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [draft, setDraft] = useState<D>(createEmptyDraft());
+  const [draft, setDraft] = useState<D>(createEmptyDraft);
+  const [saved, setSaved] = useState<D>(draft);
 
   const sortedEntries = useMemo(() => {
     return [...entries].sort((left, right) => left.name.localeCompare(right.name));
   }, [entries]);
 
-  const selectEntry = (entry?: T) => {
-    if (!entry) {
-      setSelectedId(null);
-      setDraft(createEmptyDraft());
-      return;
-    }
-
-    setSelectedId(entry.id);
-    setDraft(createDraft(entry));
+  const openDraft = (next: D, id: string | null) => {
+    setSelectedId(id);
+    setDraft(next);
+    setSaved(next);
   };
 
-  const handleSave = () => {
+  const selectEntry = async (entry?: T) => {
+    if (!await confirmScope(HOMEBREW_SCOPE)) return;
+    if (entry) openDraft(createDraft(entry), entry.id);
+    else openDraft(createEmptyDraft(), null);
+  };
+
+  const handleSave = (): boolean => {
     try {
       const entry = saveDraft(draft);
       if (!selectedId && entries.some(({ id }) => id === entry.id)) {
         throw new Error(`You already have a homebrew entry called ${entry.name}. Open it from the list to edit it.`);
       }
       onSave(entry);
-      setSelectedId(entry.id);
-      setDraft(createDraft(entry));
+      openDraft(createDraft(entry), entry.id);
       toast.success(`${entry.name} saved to homebrew.`);
+      return true;
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Unable to save entry.');
+      return false;
     }
   };
+
+  useUnsavedWork({
+    scope: HOMEBREW_SCOPE,
+    dirty: isChanged(draft, saved),
+    title: 'Save this homebrew entry?',
+    description: 'Your changes are not in your library yet.',
+    save: handleSave,
+  });
 
   const handleDelete = () => {
     if (!selectedId) return;
     onDelete(selectedId);
     toast.success('Homebrew entry removed.');
-    selectEntry();
+    openDraft(createEmptyDraft(), null);
   };
 
   return (
@@ -963,7 +979,7 @@ function EditorPanel<T extends { id: string; name: string }, D>({
           </div>
         </CardHeader>
         <CardContent className="space-y-3">
-          <Button type="button" className="w-full gap-2" onClick={() => selectEntry()}>
+          <Button type="button" className="w-full gap-2" onClick={() => void selectEntry()}>
             <Plus className="h-4 w-4" />
             New Entry
           </Button>
@@ -976,7 +992,7 @@ function EditorPanel<T extends { id: string; name: string }, D>({
                     key={entry.id}
                     type="button"
                     className={`w-full rounded-lg border px-3 py-2 text-left transition-colors ${active ? 'border-primary bg-primary/5' : 'hover:border-primary/40'}`}
-                    onClick={() => selectEntry(entry)}
+                    onClick={() => void selectEntry(entry)}
                   >
                     <div className="font-medium">{entry.name}</div>
                     <div className="text-xs text-muted-foreground">{entry.id}</div>
@@ -1036,8 +1052,14 @@ export function HomebrewWorkbench() {
   const equipmentLibrary = useContentLibrary().equipment;
   const equipmentByName = useMemo(() => new Map(equipmentLibrary.map((entry) => [entry.name, entry])), [equipmentLibrary]);
 
+  const [tab, setTab] = useState('backgrounds');
+  const handleTabChange = async (next: string) => {
+    if (await confirmScope(HOMEBREW_SCOPE)) setTab(next);
+  };
+
   return (
-    <Tabs defaultValue="backgrounds" className="space-y-4">
+    // Manual, or the prompt handing focus back to the tab would ask again.
+    <Tabs value={tab} onValueChange={(next) => void handleTabChange(next)} activationMode="manual" className="space-y-4">
       {/* Eight labels never share a phone's width; without `flex-none` each one is centre-clipped
           into an unreadable fragment rather than the list scrolling. */}
       <TabsList className="flex h-auto w-full justify-start overscroll-x-contain whitespace-nowrap [&>*]:flex-none">

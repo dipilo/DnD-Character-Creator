@@ -17,7 +17,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { AlignmentSelect } from '@/components/character/AlignmentSelect';
+import { AlignmentPicker } from '@/components/character/AlignmentPicker';
+import { PortraitField } from '@/components/character/CharacterPortrait';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
@@ -34,9 +35,9 @@ import {
   type SelectedClassWithLevel
 } from '@/lib/builderRules';
 import { exportCharacterToFillablePdf } from '@/lib/characterPdf';
-import { updateCharacter as pushCharacter } from '@/lib/api';
+import { buildReviewCharacter, saveBuilderDraft } from '@/lib/builderSession';
+import { EMBLEM_MAX_EDGE, toEmbeddableImage } from '@/lib/portraitImage';
 import type { CharacterRecord } from '@/lib/api';
-import { conflictingRecord } from '@/lib/characterConflict';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -47,7 +48,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { getStoreForDocument } from '@/store/documentStores';
 
 function humanizeFallbackId(value: string) {
   return value
@@ -76,7 +76,7 @@ function formatSelectedEquipmentLabel(name: string, quantity: number) {
 
 export function ReviewPage() {
   const navigate = useNavigate();
-  const { builderState, addCharacter, getCharacter, resetBuilder, setPendingSeat, updateBuilderCharacter, updateCharacter } = useCharacterStore();
+  const { builderState, getCharacter, resetBuilder, updateBuilderCharacter } = useCharacterStore();
   const { backgrounds, equipment, feats, spells } = useContentLibrary();
 
   const character = builderState.character;
@@ -88,7 +88,7 @@ export function ReviewPage() {
   const [pushing, setPushing] = useState(false);
   // A refused save keeps the draft. Which version wins is the player's answer, so the write is
   // held here with the version the server refused it against.
-  const [conflict, setConflict] = useState<{ character: Character; theirs: CharacterRecord } | null>(null);
+  const [conflict, setConflict] = useState<CharacterRecord | null>(null);
   const characterName = character.name || '';
   const species = character?.speciesId ? getRuntimeSpeciesById(character.speciesId) : undefined;
   const variant = character?.speciesId && character?.variantId
@@ -206,223 +206,78 @@ export function ReviewPage() {
     updateBuilderCharacter(updates);
   };
 
-  const readFileAsDataUrl = async (file: File) => {
-    return new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
-      reader.onerror = () => reject(reader.error ?? new Error('Unable to read file.'));
-      reader.readAsDataURL(file);
-    });
-  };
-
-  const handleImageUpload = async (
-    event: ChangeEvent<HTMLInputElement>,
-    target: 'portrait' | 'faction'
-  ) => {
-    const file = event.target.files?.[0];
-    if (!file) {
-      return;
-    }
-
+  const handleEmblemUpload = async (event: ChangeEvent<HTMLInputElement>) => {
+    const input = event.target;
+    const file = input.files?.[0];
+    if (!file) return;
     try {
-      const imageDataUrl = await readFileAsDataUrl(file);
-      if (target === 'portrait') {
-        // `avatar` is the fallback, so writing both doubled the sheet and stalled the read.
-        updateIdentityField({
-          portrait: { ...character.portrait, imageDataUrl },
-          avatar: undefined
-        });
-      } else {
-        updateIdentityField({
-          faction: { ...character.faction, symbolImageDataUrl: imageDataUrl }
-        });
-      }
+      const symbolImageDataUrl = await toEmbeddableImage(file, EMBLEM_MAX_EDGE);
+      updateIdentityField({ faction: { ...character.faction, symbolImageDataUrl } });
       toast.success('Image attached');
     } catch (error) {
       console.error(error);
       toast.error('Unable to read the selected image');
     } finally {
-      event.target.value = '';
+      input.value = '';
     }
   };
 
-  const handleSaveRemote = async (nextCharacter: Character, target: NonNullable<typeof remoteEditing>, version = target.version) => {
+  const finishSave = (saved: Character) => {
+    const { forCampaignId, forCampaignName } = builderState;
+    resetBuilder();
+    if (remoteEditing) {
+      toast.success(`Character "${saved.name}" updated`);
+      navigate(`/campaign/${remoteEditing.campaignId}/party/${remoteEditing.id}`);
+      return;
+    }
+    if (editedCharacter) {
+      toast.success(`Character "${saved.name}" updated`);
+      navigate(`/character/${saved.id}`);
+      return;
+    }
+    toast.success(`Character "${saved.name}" created successfully!`);
+    navigate(forCampaignId ? `/campaign/${forCampaignId}/party` : '/characters');
+    if (forCampaignName) {
+      toast.message(`${saved.name} joins ${forCampaignName}`, {
+        description: 'It appears in the party view once it syncs.',
+      });
+    }
+  };
+
+  const handleSaveCharacter = async (overVersion?: number) => {
     setPushing(true);
     try {
-      const store = getStoreForDocument(nextCharacter);
-      await pushCharacter(target.id, version, {
-        name: store.nameOf(nextCharacter),
-        // The summary is the client's to write: a push that omits it leaves the party list showing
-        // a stale level.
-        summary: await store.describe(nextCharacter),
-        data: nextCharacter,
-      });
-      toast.success(`Character "${characterName}" updated`);
-      resetBuilder();
-      navigate(`/campaign/${target.campaignId}/party/${target.id}`);
-    } catch (e) {
-      const theirs = conflictingRecord(e);
-      if (theirs) {
-        setConflict({ character: nextCharacter, theirs });
-      } else {
-        toast.error('Could not save that character', {
-          description: e instanceof Error ? e.message : 'The server refused the write.',
-        });
-      }
+      const result = await saveBuilderDraft(overVersion);
+      if (result.status === 'saved') finishSave(result.character);
+      else if (result.status === 'conflict') setConflict(result.theirs);
+      else toast.error(result.problem, { description: result.detail });
     } finally {
       setPushing(false);
     }
   };
 
   const handleOverwriteRemote = () => {
-    if (!conflict || !remoteEditing) return;
-    const { character: mine, theirs } = conflict;
+    if (!conflict) return;
     setConflict(null);
-    void handleSaveRemote(mine, remoteEditing, theirs.version);
-  };
-
-  const handleSaveCharacter = () => {
-    const nextCharacter = buildReviewCharacter();
-    if (!nextCharacter) {
-      return;
-    }
-
-    if (remoteEditing) {
-      void handleSaveRemote(nextCharacter, remoteEditing);
-      return;
-    }
-
-    if (editedCharacter) {
-      updateCharacter(nextCharacter);
-      toast.success(`Character "${characterName}" updated`);
-      resetBuilder();
-      navigate(`/character/${nextCharacter.id}`);
-      return;
-    }
-
-    addCharacter(nextCharacter);
-
-    // Recorded as an intent: the character may not have synced, and the builder works offline.
-    const { forCampaignId, forPlayerId, forCampaignName } = builderState;
-    if (forCampaignId) {
-      setPendingSeat(nextCharacter.id, { campaignId: forCampaignId, playerId: forPlayerId ?? null });
-    }
-
-    toast.success(`Character "${characterName}" created successfully!`);
-    resetBuilder();
-    navigate(forCampaignId ? `/campaign/${forCampaignId}/party` : '/characters');
-    if (forCampaignName) {
-      toast.message(`${characterName} joins ${forCampaignName}`, {
-        description: 'It appears in the party view once it syncs.',
-      });
-    }
+    void handleSaveCharacter(conflict.version);
   };
 
   const isComplete = !!species && !!primaryClass && !!background && characterName.trim() && rolledComplete;
 
   const handleExportPDF = async () => {
     try {
-      const reviewCharacter = buildReviewCharacter();
-      if (!reviewCharacter) {
+      const built = buildReviewCharacter(builderState);
+      if (!built.character) {
+        toast.error(built.problem);
         return;
       }
 
-      await exportCharacterToFillablePdf(reviewCharacter);
+      await exportCharacterToFillablePdf(built.character);
       toast.success('PDF exported');
     } catch (error) {
       console.error(error);
       toast.error('PDF export failed');
     }
-  };
-
-  const buildReviewCharacter = (): Character | null => {
-    if (!characterName.trim()) {
-      toast.error('Please enter a character name');
-      return null;
-    }
-    if (!species || !primaryClass || !background) {
-      toast.error('Please complete all required selections');
-      return null;
-    }
-    if (!rolledComplete) {
-      toast.error('Assign all rolled ability scores before saving');
-      return null;
-    }
-
-    const now = new Date().toISOString();
-
-    return {
-      id: editedCharacter?.id ?? crypto.randomUUID(),
-      name: characterName,
-      // Only a document with no portrait keeps the legacy field; see `handleImageUpload`.
-      avatar: character.portrait?.imageDataUrl ? undefined : character.avatar,
-      speciesId: species.id,
-      variantId: variant?.id,
-      size: character.size,
-      backgroundId: background.id,
-      classes: persistedClasses,
-      abilityScores: character.abilityScores || {
-        strength: 10,
-        dexterity: 10,
-        constitution: 10,
-        intelligence: 10,
-        wisdom: 10,
-        charisma: 10
-      },
-      abilityScoreBonuses: character.abilityScoreBonuses || {},
-      abilityScoreChoiceModes: character.abilityScoreChoiceModes,
-      abilityScoreChoiceSelections: character.abilityScoreChoiceSelections,
-      backgroundLanguageSelections: character.backgroundLanguageSelections,
-      backgroundSkillSelections: character.backgroundSkillSelections,
-      speciesLanguageSelections: character.speciesLanguageSelections,
-      toolProficiencySelections: character.toolProficiencySelections,
-      multiclassSkillSelections: character.multiclassSkillSelections,
-      multiclassPrerequisitesWaived: character.multiclassPrerequisitesWaived,
-      featSpellSelections: character.featSpellSelections,
-      subclassSpellOptions: character.subclassSpellOptions,
-      subclassSpellSelections: character.subclassSpellSelections,
-      expertiseSelections: character.expertiseSelections,
-      abilityScoreMethod: builderState.abilityScoreMethod,
-      rolledScores: builderState.rolledScores,
-      rolledScoreAssignments: builderState.rolledScoreAssignments,
-      // Empty is "every book", which is the absent field; storing it would make a reopened
-      // character's picker disagree with the one that built it.
-      selectedSourceIds: builderState.selectedSourceIds.length > 0 ? builderState.selectedSourceIds : undefined,
-      proficiencies: {
-        skills: derivedProficiencies.skills,
-        tools: derivedProficiencies.tools,
-        languages: derivedProficiencies.languages,
-        armor: derivedProficiencies.armor,
-        weapons: derivedProficiencies.weapons,
-        saves: derivedProficiencies.saves
-      },
-      equipment: character.equipment || [],
-      spells: character.spells || [],
-      feats: Array.from(new Set([...(grantedBackgroundFeat ? [grantedBackgroundFeat.id] : []), ...(character.feats || [])])),
-      features: character.features || [],
-      hp: derivedHp,
-      // Play state is the character's, not the builder's. Rebuilding the document without it would
-      // clear a party's death saves and spent slots the moment somebody opened the Review step.
-      deathSaves: character.deathSaves,
-      inspiration: character.inspiration,
-      exhaustion: character.exhaustion,
-      conditions: character.conditions,
-      spellSlotsUsed: character.spellSlotsUsed,
-      pactSlotsUsed: character.pactSlotsUsed,
-      classResourcesUsed: character.classResourcesUsed,
-      activeEffects: character.activeEffects,
-      concentration: character.concentration,
-      wildShape: character.wildShape,
-      ...settleStartingCoins(character, selectedEquipment),
-      alignment: character.alignment,
-      personality: character.personality,
-      appearance: character.appearance,
-      faction: character.faction,
-      portrait: character.portrait,
-      notes: character.notes,
-      createdAt: editedCharacter?.createdAt ?? now,
-      updatedAt: now
-    };
   };
 
   const reviewHeading = isEditing ? `Edit ${editedCharacter?.name || 'Character'}` : 'Review Your Character';
@@ -462,7 +317,7 @@ export function ReviewPage() {
                 onChange={(e) => updateIdentityField({ name: e.target.value })}
               />
             </div>
-            <AlignmentSelect
+            <AlignmentPicker
               id="alignment"
               value={character.alignment}
               onChange={(alignment) => updateIdentityField({ alignment })}
@@ -487,12 +342,12 @@ export function ReviewPage() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="faction-symbol">Faction Symbol</Label>
-                <Input id="faction-symbol" type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => void handleImageUpload(event, 'faction')} />
+                <Input id="faction-symbol" type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => void handleEmblemUpload(event)} />
                 {character.faction?.symbolImageDataUrl ? (
                   <img
                     src={character.faction.symbolImageDataUrl}
                     alt="Faction symbol preview"
-                    className="h-24 w-24 rounded-lg border object-cover"
+                    className="max-h-24 max-w-full rounded-lg border object-contain"
                   />
                 ) : (
                   <p className="text-sm text-muted-foreground">Upload an emblem to fill the faction symbol field on the PDF.</p>
@@ -501,19 +356,7 @@ export function ReviewPage() {
             </div>
 
             <div className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="portrait-image">Character Portrait</Label>
-                <Input id="portrait-image" type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => void handleImageUpload(event, 'portrait')} />
-                {character.portrait?.imageDataUrl ? (
-                  <img
-                    src={character.portrait.imageDataUrl}
-                    alt="Character portrait preview"
-                    className="h-40 w-full rounded-lg border object-cover"
-                  />
-                ) : (
-                  <p className="text-sm text-muted-foreground">Upload art to fill the portrait field on the PDF and use it as the character avatar.</p>
-                )}
-              </div>
+              <PortraitField id="portrait-image" character={character} onChange={updateIdentityField} />
             </div>
           </CardContent>
         </Card>
@@ -743,7 +586,7 @@ export function ReviewPage() {
             <div className="grid gap-3 md:grid-cols-3">
               <div>
                 <p className="text-xs uppercase text-muted-foreground">Species</p>
-                <p className="font-medium">{species?.name || '—'}</p>
+                <p className="font-medium">{species?.name || '-'}</p>
               </div>
               <div>
                 <p className="text-xs uppercase text-muted-foreground">Total Level</p>
@@ -759,7 +602,7 @@ export function ReviewPage() {
       </div>
 
       <div className="flex justify-center">
-        <Button size="lg" onClick={handleSaveCharacter} disabled={!isComplete || pushing}>
+        <Button size="lg" onClick={() => void handleSaveCharacter()} disabled={!isComplete || pushing}>
           {saveButtonLabel}
         </Button>
       </div>

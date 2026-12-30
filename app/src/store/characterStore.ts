@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import {
@@ -14,7 +15,7 @@ import {
 } from '@/lib/builderRules';
 import type { Character, CharacterSummary, BuilderState, BuilderStep, AbilityScores, RemoteEditTarget } from '@/types/dnd';
 import { dndContent } from '@/data/contentResolvers';
-import { restorableBuilderState } from '@/lib/builderDraft';
+import { fingerprintDraft, restorableBuilderState } from '@/lib/builderDraft';
 import { createDebouncedLocalStorage } from '@/lib/debouncedStorage';
 import type { CharacterSyncMeta, PendingSeat } from '@/store/syncTypes';
 import { getDefaultSourceIds } from '@/store/sourcePreferencesStore';
@@ -123,7 +124,7 @@ function buildEditorState(character: Character): BuilderState {
   });
   const abilityScoreEntry = resolveAbilityScoreEntryState(character);
 
-  return {
+  const editor: BuilderState = {
     ...initialBuilderState,
     currentStep: 'review',
     character: {
@@ -145,6 +146,7 @@ function buildEditorState(character: Character): BuilderState {
     rolledScoreAssignments: abilityScoreEntry.rolledScoreAssignments,
     selectedSourceIds: character.selectedSourceIds ?? []
   };
+  return { ...editor, editBaseline: fingerprintDraft(editor) };
 }
 
 export const useCharacterStore = create<CharacterState>()(
@@ -365,9 +367,9 @@ export const useCharacterStore = create<CharacterState>()(
 );
 
 export const useCharacterSummaries = (): CharacterSummary[] => {
-  const { characters } = useCharacterStore();
-  
-  return characters.map((char) => {
+  const characters = useCharacterStore((state) => state.characters);
+
+  return useMemo(() => characters.map((char) => {
     const speciesData = dndContent().getRuntimeSpeciesById(char.speciesId);
     
     const totalLevel = char.classes?.reduce((sum, c) => sum + c.level, 0) || 1;
@@ -385,5 +387,5 @@ export const useCharacterSummaries = (): CharacterSummary[] => {
       createdAt: char.createdAt,
       updatedAt: char.updatedAt
     };
-  });
+  }), [characters]);
 };

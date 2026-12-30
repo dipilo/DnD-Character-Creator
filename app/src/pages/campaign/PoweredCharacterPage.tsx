@@ -62,23 +62,29 @@ export function PoweredCharacterPage() {
     load.set(characters.map((entry) => (entry.id === updated.id ? updated : entry)));
   };
 
-  const run = (work: Promise<unknown>, onDone?: () => void) => {
+  const run = (work: Promise<unknown>, onDone?: () => void): Promise<boolean> => {
     setBusy(true);
-    work
-      .then(() => onDone?.())
-      .catch((e: unknown) => toast.error(e instanceof Error ? e.message : 'That did not go through.'))
+    return work
+      .then(() => {
+        onDone?.();
+        return true;
+      })
+      .catch((e: unknown) => {
+        toast.error(e instanceof Error ? e.message : 'That did not go through.');
+        return false;
+      })
       .finally(() => setBusy(false));
   };
 
   const play = (character: PoweredCharacter, patch: PoweredCharacterPlayPatch) => {
-    run(playPoweredCharacter(character.id, patch).then(applyResult));
+    void run(playPoweredCharacter(character.id, patch).then(applyResult));
   };
 
   const save = (character: PoweredCharacter | null, data: PoweredCharacterData) => {
     const work = character
       ? updatePoweredCharacter(character.id, character.version, data)
       : createPoweredCharacter(campaignId, data);
-    run(
+    return run(
       work.then(() => {
         setEditing(null);
         load.reload();

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { isChanged, useGuardedClose, useUnsavedWork } from '@/hooks/useUnsavedWork';
 import {
   Dialog,
   DialogContent,
@@ -55,7 +56,7 @@ function expiryFromChoice(choice: string): string | null {
 }
 
 /** Remounted by `key` rather than seeded from an effect, as `PlayerEditorDialog` is. */
-function InviteForm({ campaignId, invite, campaignInviteDefaults, onSaved, onOpenChange }: Readonly<Omit<InviteSettingsDialogProps, 'open'>>) {
+function InviteForm({ campaignId, invite, campaignInviteDefaults, scope, onSaved, onClose }: Readonly<Omit<InviteSettingsDialogProps, 'open' | 'onOpenChange'> & { scope: string; onClose: (guarded: boolean) => void }>) {
   const [maxUses, setMaxUses] = useState(String(invite?.max_uses ?? 1));
   // An existing invite's expiry is a timestamp, not one of the spans, so editing defaults to
   // leaving it alone unless a new span is chosen.
@@ -69,28 +70,46 @@ function InviteForm({ campaignId, invite, campaignInviteDefaults, onSaved, onOpe
 
   const currentExpiry = invite?.expires_at ? new Date(invite.expires_at).toLocaleString() : 'never';
 
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (busy) return;
+  const [initial] = useState({ maxUses, expiry, permissions });
+
+  const submit = async (): Promise<boolean> => {
+    if (busy) return false;
     setBusy(true);
     const payload: InviteWritePayload = { max_uses: Number.parseInt(maxUses, 10), permissions };
     if (expiry !== 'keep') payload.expires_at = expiryFromChoice(expiry);
     try {
       const saved = invite ? await updateInvite(invite.id, payload) : await createInvite(campaignId, payload);
       onSaved(saved);
-      onOpenChange(false);
+      onClose(false);
       toast.success(invite ? 'Invite updated' : 'Invite link created');
+      return true;
     } catch (e) {
       toast.error(invite ? 'Could not update that invite' : 'Could not create an invite', {
         description: e instanceof Error ? e.message : undefined,
       });
+      return false;
     } finally {
       setBusy(false);
     }
   };
 
+  useUnsavedWork({
+    scope,
+    dirty: isChanged({ maxUses, expiry, permissions }, initial),
+    title: invite ? 'Save this invite?' : 'Create this invite link?',
+    description: 'Your changes have not been saved.',
+    save: submit,
+    saveLabel: invite ? 'Save' : 'Create link',
+  });
+
   return (
-    <form className="space-y-4" onSubmit={submit}>
+    <form
+      className="space-y-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void submit();
+      }}
+    >
       <div className="space-y-1.5">
         <Label htmlFor="invite-max-uses">How many people can use it</Label>
         <Select value={maxUses} onValueChange={setMaxUses}>
@@ -138,7 +157,7 @@ function InviteForm({ campaignId, invite, campaignInviteDefaults, onSaved, onOpe
       </div>
 
       <DialogFooter>
-        <Button type="button" variant="ghost" className="min-h-11" onClick={() => onOpenChange(false)}>
+        <Button type="button" variant="ghost" className="min-h-11" onClick={() => onClose(true)}>
           Cancel
         </Button>
         <Button type="submit" className="min-h-11" disabled={busy}>
@@ -150,8 +169,9 @@ function InviteForm({ campaignId, invite, campaignInviteDefaults, onSaved, onOpe
 }
 
 export function InviteSettingsDialog({ open, onOpenChange, campaignId, invite, campaignInviteDefaults, onSaved }: Readonly<InviteSettingsDialogProps>) {
+  const { scope, guardedOpenChange } = useGuardedClose(onOpenChange);
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={guardedOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{invite ? 'Invite settings' : 'New invite link'}</DialogTitle>
@@ -165,7 +185,8 @@ export function InviteSettingsDialog({ open, onOpenChange, campaignId, invite, c
           invite={invite}
           campaignInviteDefaults={campaignInviteDefaults}
           onSaved={onSaved}
-          onOpenChange={onOpenChange}
+          scope={scope}
+          onClose={(guarded) => (guarded ? guardedOpenChange : onOpenChange)(false)}
         />
       </DialogContent>
     </Dialog>

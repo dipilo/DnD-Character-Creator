@@ -16,11 +16,12 @@ const hmrConfig = publicHmrHost
   : undefined
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   // Must stay absolute: a relative base resolves assets against the client route and 404s.
   base: '/',
   plugins: [
-    inspectAttr(),
+    // Tags every element with its source line: useful in dev, dead weight for players.
+    ...(command === 'serve' ? [inspectAttr()] : []),
     react({
       include: /\.[jt]sx$/
     })
@@ -82,4 +83,4 @@ export default defineConfig({
     },
     chunkSizeWarningLimit: 1200
   }
-});
+}));

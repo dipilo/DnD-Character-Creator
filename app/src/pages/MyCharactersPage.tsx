@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCharacterStore, useCharacterSummaries } from '@/store/characterStore';
 import { Button } from '@/components/ui/button';
@@ -27,6 +28,7 @@ import { useCharacterLibraryStatus } from '@/hooks/useCharacterLibraryStatus';
 import { SharedWithYouList } from '@/components/character/SharedWithYouList';
 import { Plus, MoreVertical, Copy, Eye, Pencil, Trash2, User, FileDown } from 'lucide-react';
 import { toast } from 'sonner';
+import { confirmReplaceDraft } from '@/lib/builderPrompts';
 import { exportCharacterToFillablePdf } from '@/lib/characterPdf';
 
 export function MyCharactersPage() {
@@ -34,15 +36,15 @@ export function MyCharactersPage() {
   const characters = useCharacterSummaries();
   const { emptyConfirmed } = useCharacterLibraryStatus();
   const {
-    builderState,
     deleteCharacter,
     duplicateCharacter,
     getCharacter,
     loadCharacterIntoBuilder,
     resetBuilder
-  } = useCharacterStore();
+  } = useCharacterStore.getState();
 
-  const handleEdit = (id: string) => {
+  const handleEdit = async (id: string) => {
+    if (!await confirmReplaceDraft()) return;
     if (!loadCharacterIntoBuilder(id)) {
       toast.error('Character could not be opened in the builder');
       return;
@@ -53,10 +55,13 @@ export function MyCharactersPage() {
 
   // An edit session owns the builder draft, so starting a new character must leave it behind
   // instead of saving the next set of choices over the character being edited.
-  const handleStartNewCharacter = () => {
-    if (builderState.editingCharacterId || builderState.remoteEditing) {
-      resetBuilder();
-    }
+  const handleStartNewCharacter = async (event: MouseEvent) => {
+    const { editingCharacterId, remoteEditing } = useCharacterStore.getState().builderState;
+    if (!editingCharacterId && !remoteEditing) return;
+    event.preventDefault();
+    if (!await confirmReplaceDraft()) return;
+    resetBuilder();
+    navigate('/builder');
   };
 
   const handleDuplicate = (id: string) => {
@@ -102,7 +107,7 @@ export function MyCharactersPage() {
               You haven't created any characters.
             </p>
           </div>
-          <Link to="/builder" onClick={handleStartNewCharacter}>
+          <Link to="/builder" onClick={(event) => void handleStartNewCharacter(event)}>
             <Button size="lg" className="gap-2">
               <Plus className="h-5 w-5" />
               Create Your First Character
@@ -126,7 +131,7 @@ export function MyCharactersPage() {
             {characters.length} character{characters.length === 1 ? '' : 's'}
           </p>
         </div>
-        <Link to="/builder" onClick={handleStartNewCharacter}>
+        <Link to="/builder" onClick={(event) => void handleStartNewCharacter(event)}>
           <Button className="gap-2">
             <Plus className="h-4 w-4" />
             New Character
@@ -138,30 +143,34 @@ export function MyCharactersPage() {
         {characters.map((character) => (
           <Card key={character.id} className="group">
             <CardHeader className="pb-3">
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
-                    <User className="h-6 w-6 text-primary" />
+              <div className="flex min-w-0 items-start justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary/10">
+                    {character.avatar ? (
+                      <img src={character.avatar} alt={`Portrait of ${character.name}`} className="h-full w-full object-cover object-top" />
+                    ) : (
+                      <User className="h-6 w-6 text-primary" />
+                    )}
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <CardTitle className="text-lg">{character.name}</CardTitle>
                     <CardDescription>Level {character.level}</CardDescription>
                   </div>
                 </div>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-8 w-8">
+                    <Button variant="ghost" size="icon" className="size-8 shrink-0 coarse:size-11" aria-label={`Actions for ${character.name}`}>
                       <MoreVertical className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <Link to={`/character/${character.id}`}>
-                      <DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link to={`/character/${character.id}`}>
                         <Eye className="h-4 w-4 mr-2" />
                         View Sheet
-                      </DropdownMenuItem>
-                    </Link>
-                    <DropdownMenuItem onClick={() => handleEdit(character.id)}>
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => void handleEdit(character.id)}>
                       <Pencil className="h-4 w-4 mr-2" />
                       Edit in Builder
                     </DropdownMenuItem>

@@ -549,7 +549,7 @@ function SelectionBar({ selected, edge, onColour, onLabel, onDelete }: Selection
       ) : null}
       <button
         type="button"
-        aria-label="No colour"
+        aria-label="No color"
         className={cn('size-8 rounded-full border-2 bg-muted', colour === null ? 'border-foreground' : 'border-transparent')}
         onClick={() => onColour(null)}
       />

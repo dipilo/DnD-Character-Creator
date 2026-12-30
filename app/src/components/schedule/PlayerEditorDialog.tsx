@@ -18,6 +18,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { Textarea } from '@/components/ui/textarea';
 import { TimeZoneField } from '@/components/schedule/TimeZoneField';
+import { isChanged, useGuardedClose, useUnsavedWork } from '@/hooks/useUnsavedWork';
 import { browserTimeZone } from '@/lib/timezones';
 import { playerLabel } from '@/pages/campaign/useCampaignData';
 import { useAuthStore } from '@/store/authStore';
@@ -38,7 +39,7 @@ const TEXT_FIELDS = [
   { key: 'discord', label: 'Discord handle', placeholder: 'name#0000' },
   { key: 'age', label: 'Age', placeholder: 'Optional' },
   { key: 'computer_access', label: 'Computer access', placeholder: 'Desktop, phone only, ...' },
-  { key: 'pref_party_size', label: 'Preferred party size', placeholder: '4–5' },
+  { key: 'pref_party_size', label: 'Preferred party size', placeholder: '4-5' },
   { key: 'pref_session_length', label: 'Preferred session length', placeholder: '3 hours' },
   { key: 'pref_vtt', label: 'Preferred VTT', placeholder: 'Roll20, Foundry, in person' },
 ] as const satisfies readonly { key: keyof PlayerWritePayload; label: string; placeholder: string }[];
@@ -74,32 +75,35 @@ function formatBlock(block: AvailabilityBlock): string {
   const end = new Date(block.end_iso);
   const day = start.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
   const time = (d: Date) => d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-  return `${day}, ${time(start)} – ${time(end)}`;
+  return `${day}, ${time(start)} - ${time(end)}`;
 }
 
 /** The notes parse is shown as a preview; nothing is written unless it is ticked. */
 export function PlayerEditorDialog({ open, onOpenChange, ...rest }: Readonly<PlayerEditorDialogProps>) {
+  const { scope, guardedOpenChange } = useGuardedClose(onOpenChange);
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={guardedOpenChange}>
       {/* The form is keyed on the seat and remounted, which is how its state is reset — an effect
           that copied the seat into form state on open would be mirroring props into state. */}
-      {open ? <PlayerEditorForm key={rest.player?.id ?? 'new'} onOpenChange={onOpenChange} {...rest} /> : null}
+      {open ? <PlayerEditorForm key={rest.player?.id ?? 'new'} scope={scope} onOpenChange={guardedOpenChange} {...rest} /> : null}
     </Dialog>
   );
 }
 
-type PlayerEditorFormProps = Omit<PlayerEditorDialogProps, 'open'>;
+type PlayerEditorFormProps = Omit<PlayerEditorDialogProps, 'open'> & { scope: string };
 
 function PlayerEditorForm({
   campaignId,
   player,
   roster,
+  scope,
   onOpenChange,
   onSaved,
 }: Readonly<PlayerEditorFormProps>) {
   const user = useAuthStore((state) => state.user);
   // Lazy, so the defaults are read once when the form mounts rather than on every keystroke.
-  const [form, setForm] = useState<FormState>(() => toFormState(player, player ? {} : seatDefaults(user)));
+  const [initial] = useState<FormState>(() => toFormState(player, player ? {} : seatDefaults(user)));
+  const [form, setForm] = useState(initial);
   const [preview, setPreview] = useState<AvailabilityBlock[] | null>(null);
   const [usePreview, setUsePreview] = useState(false);
   const [parsing, setParsing] = useState(false);
@@ -124,8 +128,8 @@ function PlayerEditorForm({
     }
   };
 
-  const handleSave = async () => {
-    if (saving) return;
+  const handleSave = async (): Promise<boolean> => {
+    if (saving) return false;
     setSaving(true);
     const payload: PlayerWritePayload = { ...form };
     if (usePreview && preview) {
@@ -137,12 +141,23 @@ function PlayerEditorForm({
         : await createPlayer(campaignId, payload);
       toast.success(`Saved ${playerLabel(saved)}`);
       onSaved(saved);
+      return true;
     } catch (e) {
       toast.error('Could not save that seat', { description: e instanceof Error ? e.message : undefined });
+      return false;
     } finally {
       setSaving(false);
     }
   };
+
+  const named = form.name.trim().length > 0;
+  useUnsavedWork({
+    scope,
+    dirty: isChanged(form, initial) || (usePreview && preview !== null),
+    title: 'Save this seat?',
+    description: named ? 'Your changes have not been saved.' : 'It needs a name before it can be saved.',
+    save: named ? handleSave : undefined,
+  });
 
   return (
     <DialogContent className="sm:max-w-2xl">
@@ -227,7 +242,7 @@ function PlayerEditorForm({
         <Button variant="ghost" onClick={() => onOpenChange(false)}>
           Cancel
         </Button>
-        <Button onClick={handleSave} disabled={saving || form.name.trim().length === 0}>
+        <Button onClick={() => void handleSave()} disabled={saving || !named}>
           {saving ? 'Saving...' : 'Save'}
         </Button>
       </DialogFooter>

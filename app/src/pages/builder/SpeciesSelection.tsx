@@ -241,7 +241,7 @@ function SpeciesGroupCard({
   // The traits on the card are the base's. With no base printed they are a lineage's, and the
   // card says whose rather than reading as the species' own.
   const shown = group.base ?? firstSelectable(group.lineages);
-  const previewLineage = shown && !group.base ? parseSpeciesLineage(shown.name).path.join(' — ') : undefined;
+  const previewLineage = shown && !group.base ? parseSpeciesLineage(shown.name).path.join(', ') : undefined;
   const lineageDescriptions = useMemo(() => describeLineages(group), [group]);
   const baseSelected = Boolean(group.base) && group.base?.id === selectedSpeciesId && !selectedVariantId;
 
@@ -274,7 +274,7 @@ function SpeciesGroupCard({
         {shown && (
           <div className="text-xs text-muted-foreground">
             <span className="font-medium">Size:</span> {shown.size} • <span className="font-medium">Speed:</span> {shown.speed}ft
-            {previewLineage && <> — from the {previewLineage} lineage; no book here prints a plain {group.name}.</>}
+            {previewLineage && <>, from the {previewLineage} lineage. No book here prints a plain {group.name}.</>}
           </div>
         )}
 

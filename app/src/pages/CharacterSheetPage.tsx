@@ -7,6 +7,8 @@ import { CharacterSheetView } from '@/components/character/CharacterSheetView';
 import { CharacterSharingDialog } from '@/components/character/CharacterSharingDialog';
 import { useAuthStore } from '@/store/authStore';
 import { exportCharacterToFillablePdf } from '@/lib/characterPdf';
+import { confirmReplaceDraft } from '@/lib/builderPrompts';
+import { getStoreForDocument } from '@/store/documentStores';
 import { useRollAttribution } from '@/hooks/useRollAttribution';
 import type { Character } from '@/types/dnd';
 
@@ -14,12 +16,12 @@ import type { Character } from '@/types/dnd';
 export function CharacterSheetPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { getCharacter, deleteCharacter, loadCharacterIntoBuilder, updateCharacter } = useCharacterStore();
+  const character = useCharacterStore((state) => (id ? state.characters.find((entry) => entry.id === id) : undefined));
+  const deleteCharacter = useCharacterStore((state) => state.deleteCharacter);
+  const loadCharacterIntoBuilder = useCharacterStore((state) => state.loadCharacterIntoBuilder);
   // Sharing is a server-side fact, so there is nothing to offer a signed-out builder: its
   // characters live only in this browser until an account exists to attach them to.
   const signedIn = useAuthStore((state) => Boolean(state.user));
-
-  const character = id ? getCharacter(id) : undefined;
 
   // While this sheet is open, rolls made from it are attributed to the character in the table's
   // session feed.
@@ -37,7 +39,8 @@ export function CharacterSheetPage() {
   }
 
   /** Open the builder on a particular step. The character has to be loaded into it first. */
-  const handleOpenBuilder = (path: string) => {
+  const handleOpenBuilder = async (path: string) => {
+    if (!await confirmReplaceDraft()) return;
     if (!loadCharacterIntoBuilder(character.id)) {
       toast.error('Character could not be opened in the builder');
       return;
@@ -46,7 +49,7 @@ export function CharacterSheetPage() {
     navigate(path);
   };
 
-  const handleEdit = () => handleOpenBuilder('/builder/review');
+  const handleEdit = () => void handleOpenBuilder('/builder/review');
 
   const handleDelete = () => {
     if (confirm(`Are you sure you want to delete ${character.name}?`)) {
@@ -58,7 +61,7 @@ export function CharacterSheetPage() {
 
   /** A patch applied to the stored document, so the sync layer pushes it. */
   const handleChange = (patch: Partial<Character>) => {
-    updateCharacter({ ...character, ...patch, updatedAt: new Date().toISOString() });
+    getStoreForDocument(character).applyPatch(character.id, patch);
   };
 
   const handleExportPDF = async () => {
@@ -75,7 +78,7 @@ export function CharacterSheetPage() {
     <CharacterSheetView
       character={character}
       onChange={handleChange}
-      onOpenBuilder={handleOpenBuilder}
+      onOpenBuilder={(path) => void handleOpenBuilder(path)}
       leading={(
         <Button variant="outline" size="sm" className="coarse:min-h-11" onClick={() => navigate('/characters')}>
           <ArrowLeft className="mr-2 h-4 w-4" />
