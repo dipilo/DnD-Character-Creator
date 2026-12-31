@@ -4,6 +4,7 @@ import { effectiveModifier, rollD20 } from '@/lib/d20Rolls';
 import { applyRollEffects } from '@/lib/rollEffects';
 import { ABILITY_ABBREVIATIONS, formatModifier, type SheetVitals } from '@/lib/sheetDerivations';
 import type { DerivedArmorClass } from '@/lib/builderRules';
+import type { ResolvedWildShape } from '@/lib/wildShape';
 import { SheetHitPointsPanel } from '@/components/character/SheetHitPointsPanel';
 import { SheetVitalsPanel } from '@/components/character/SheetVitalsPanel';
 import { cn } from '@/lib/utils';
@@ -23,6 +24,8 @@ interface SheetQuickInfoRailProps {
   proficiencyBonus: number;
   totalLevel: number;
   vitals: SheetVitals;
+  /** Damage while shape-shifted lands on the form first. */
+  shift?: ResolvedWildShape;
   /** Below that they lead the Stats tab: a phone has no room for a pinned column. */
   railIsColumn: boolean;
   onChange?: (patch: Partial<Character>) => void;
@@ -71,6 +74,7 @@ export function SheetQuickInfoRail({
   proficiencyBonus,
   totalLevel,
   vitals,
+  shift,
   railIsColumn,
   onChange,
 }: Readonly<SheetQuickInfoRailProps>) {
@@ -134,6 +138,7 @@ export function SheetQuickInfoRail({
         character={character}
         constitutionSave={vitals.saves.find((save) => save.ability === 'constitution')?.modifier ?? 0}
         rollEffects={vitals.rollEffects}
+        shift={shift}
         onChange={onChange}
       />
 

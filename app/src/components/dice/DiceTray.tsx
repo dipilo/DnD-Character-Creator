@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DICE_PALETTE_COLORS } from '@/components/dice/dicePalette';
 import type { DiceSceneHandle } from '@/components/dice/DiceScene';
-import { parseDiceNotation } from '@/lib/diceNotation';
+import { canThrowOnSurface, parseDiceNotation } from '@/lib/diceNotation';
 import { isDiceRollCancelled } from '@/lib/diceOperation';
 import { resolveDiceColorMode, useDicePreferencesStore } from '@/store/dicePreferencesStore';
 import {
@@ -43,10 +43,12 @@ export function DiceTray() {
 
   const sceneRef = useRef<DiceSceneHandle | null>(null);
   const [sceneReady, setSceneReady] = useState(false);
+  const [sceneError, setSceneError] = useState<string | null>(null);
 
   // The surface is mounted from the first roll onwards, not from page load: keeping it after that
   // is what makes the second click throw immediately instead of waiting out another init.
-  const showScene = show3dDice && warm;
+  // A surface that failed to start never becomes ready, and every roll would wait on it.
+  const showScene = show3dDice && warm && !sceneError;
   const canThrow = showScene ? sceneReady : true;
 
   useEffect(() => {
@@ -103,6 +105,7 @@ export function DiceTray() {
             scale={diceScale}
             throwForce={7}
             spinForce={7}
+            onError={setSceneError}
             onReadyChange={setSceneReady}
             className="absolute inset-0 h-full w-full"
           />
@@ -188,7 +191,7 @@ async function resolveRoll(pending: PendingRoll, scene: DiceSceneHandle | null) 
   const { request } = pending;
   const modifier = parseDiceNotation(request.notation)?.modifier ?? 0;
 
-  if (!scene) {
+  if (!scene || !canThrowOnSurface(request.notation)) {
     return rollInstantly(request) ?? summarizeRoll([], modifier, 0, request.keep, request.floor);
   }
 

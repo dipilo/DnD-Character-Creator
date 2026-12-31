@@ -14,7 +14,7 @@ import { castPatch, castableSlots, primaryCastingStat, rollSpellAttack, type Cas
 import { deriveSpellAttackOrSave, deriveSpellDamageOrEffect, deriveSpellDice } from '@/lib/spellFacets';
 import { ABILITY_ABBREVIATIONS, formatModifier } from '@/lib/sheetDerivations';
 import { rollOnScreen } from '@/store/diceTrayStore';
-import { rollD20 } from '@/lib/d20Rolls';
+import { effectiveModifier, rollD20 } from '@/lib/d20Rolls';
 import { applyRollEffects, type AppliedRollEffects, type ResolvedRollEffect } from '@/lib/rollEffects';
 import type { DerivedSpellcastingStats } from '@/lib/sheetDerivations';
 import type { Character, Spell } from '@/types/dnd';
@@ -121,7 +121,7 @@ export function SheetSpellsPanel({
 
   const castSpell = (entry: SheetSpellEntry, slot?: CastableSlot) => {
     onChange?.(castPatch(character, entry.spell, slot, slotsByLevel, pactSlotsByLevel, entry.level));
-    if (entry.spell) rollSpellAttack(entry.spell, castingStat);
+    if (entry.spell) rollSpellAttack(entry.spell, castingStat, attackEffects);
   };
 
   const controlsFor = (entry: SheetSpellEntry) => (
@@ -311,7 +311,7 @@ function hitCell(
         className={rollButtonClass}
         onClick={() => void rollD20({ modifier: attackBonus, label: `${spellName} attack`, effects })}
       >
-        {formatModifier(attackBonus)}
+        {formatModifier(effectiveModifier(attackBonus, effects))}
       </button>
     );
   }

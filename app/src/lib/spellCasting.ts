@@ -2,6 +2,7 @@
 import { getSlotsUsed, setPactSlotsUsed, setSpellSlotsUsed, startConcentration } from '@/lib/sheetPlayState';
 import { deriveSpellAttackOrSave } from '@/lib/spellFacets';
 import { rollD20 } from '@/lib/d20Rolls';
+import type { AppliedRollEffects } from '@/lib/rollEffects';
 import type { DerivedSpellcastingStats } from '@/lib/sheetDerivations';
 import type { Character, Spell } from '@/types/dnd';
 
@@ -60,13 +61,18 @@ export function spendSlot(
 }
 
 /** A spell that makes no attack throws nothing, so Magic Missile only spends its slot. */
-export function rollSpellAttack(spell: Spell, castingStat: DerivedSpellcastingStats | undefined): void {
+export function rollSpellAttack(
+  spell: Spell,
+  castingStat: DerivedSpellcastingStats | undefined,
+  effects?: AppliedRollEffects
+): void {
   const attack = deriveSpellAttackOrSave(spell).find((facet) => facet.kind === 'attack');
   if (!attack || !castingStat) return;
   void rollD20({
     modifier: castingStat.attackBonus,
     label: `${spell.name} attack`,
-    detail: `${castingStat.className} · ${attack.label}`
+    detail: `${castingStat.className} · ${attack.label}`,
+    effects
   });
 }
 

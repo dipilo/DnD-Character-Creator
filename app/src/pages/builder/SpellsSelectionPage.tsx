@@ -25,6 +25,7 @@ import { SubclassSpellOptions } from '@/components/spells/SubclassSpellOptions';
 import { getActiveExpandedClasses, getActiveSubclassSpellChoices, getPendingSubclassSpellLists } from '@/lib/subclassSpells';
 import { buildSpellAccess, describeUnavailablePick, isOnSpellLists, normalizeSpellName as normalizeName } from '@/lib/spellAccess';
 import { getSpellcastingSource } from '@/lib/spellSlots';
+import { useGrowingList } from '@/hooks/useGrowingList';
 import type { AbilityScores, Spell } from '@/types/dnd';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Link } from 'react-router-dom';
@@ -163,6 +164,8 @@ export function SpellsSelectionPage() {
 
     return nextSpells;
   }, [classFilter, concentrationOnly, levelFilter, ritualOnly, schoolFilter, searchQuery, selectedClassEdition, selectedSourceIds, sortBy, spellAccess, spellRules.maxSelectableSpellLevel, spells]);
+
+  const { shown: shownSpells, remaining, showMore } = useGrowingList(filteredSpells);
 
   const picks = useMemo(() => (builderState.character?.spells ?? []).map(({ spellId }) => {
     const spell = spellMap.get(spellId);
@@ -394,7 +397,7 @@ export function SpellsSelectionPage() {
 
       <ScrollArea className="h-[32rem] rounded-lg border">
         <div className="grid gap-4 p-4 md:grid-cols-2 xl:grid-cols-3">
-          {filteredSpells.map((spell) => {
+          {shownSpells.map((spell) => {
             const selected = isSelected(spell);
             const unavailableReason = selected ? undefined : getUnavailableReason(spell);
             let actionLabel = 'Add Spell';
@@ -461,6 +464,13 @@ export function SpellsSelectionPage() {
             );
           })}
         </div>
+        {remaining > 0 ? (
+          <div className="px-4 pb-4">
+            <Button type="button" variant="outline" className="min-h-11 w-full" onClick={showMore}>
+              Show more ({remaining} left)
+            </Button>
+          </div>
+        ) : null}
       </ScrollArea>
 
       {filteredSpells.length === 0 && (

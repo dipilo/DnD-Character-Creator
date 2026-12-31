@@ -70,10 +70,10 @@ export function StatSpread({ statDice, age, onChange, rollable, target = null, c
         return (
           <div key={statId} className="rounded-lg border bg-card p-3">
             <div className="flex items-center justify-between gap-2">
-              <Label htmlFor={controlId} className="text-sm font-semibold">
+              <Label htmlFor={controlId} className="shrink-0 whitespace-nowrap text-sm font-semibold">
                 {getStatName(statId)}
               </Label>
-              {bonus > 0 ? (
+              {editable && bonus > 0 ? (
                 <Badge variant="secondary" className="shrink-0">
                   +{bonus} from age
                 </Badge>
@@ -110,6 +110,10 @@ export function StatSpread({ statDice, age, onChange, rollable, target = null, c
               </p>
             ) : null}
             <p className="mt-1 text-xs text-muted-foreground">{DIE_DESCRIPTIONS[die]}</p>
+            {/* A sheet card is half of a 19rem rail: beside the name, this broke the name mid-word. */}
+            {!editable && bonus > 0 ? (
+              <p className="mt-1 text-xs font-medium">+{bonus} from age</p>
+            ) : null}
           </div>
         );
       })}

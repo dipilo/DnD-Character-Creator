@@ -30,6 +30,15 @@ export function applyDamage(character: Character, amount: number): Partial<Chara
     hp: { ...character.hp, current, temporary: character.hp.temporary - absorbed }
   };
 
+  // Both printings: damage at 0 hit points is a failed death save, and it ends being stable.
+  if (character.hp.current <= 0 && damage > 0) {
+    const saves = getDeathSaves(character);
+    if (saves.failures < MAX_DEATH_SAVES) {
+      const stable = saves.successes >= MAX_DEATH_SAVES;
+      patch.deathSaves = stable ? { successes: 0, failures: 1 } : { ...saves, failures: saves.failures + 1 };
+    }
+  }
+
   // Dropping to 0 starts a fresh set of death saves; carrying the last fight's over is a bug the
   // player would only notice after rolling one.
   if (current === 0 && character.hp.current > 0) {

@@ -2,7 +2,7 @@ import { forwardRef, useEffect, useId, useImperativeHandle, useRef, useState } f
 import DiceBox from '@3d-dice/dice-box';
 import { waitForDice } from '@/lib/diceOperation';
 import { DiceAudioController } from '@/lib/diceAudio';
-import { expandDiceNotation as parseNotationDice, type DiceRollResult } from '@/lib/diceNotation';
+import { canThrowOnSurface, expandDiceNotation, type DiceRollResult } from '@/lib/diceNotation';
 import { AVAILABLE_DICE_THEMES, DEFAULT_DICE_COLOR, type DiceColorMode } from '@/components/dice/diceOptions';
 
 // Distinguishes each DiceBox instance's canvas so that a torn-down instance only
@@ -34,17 +34,6 @@ export const DEFAULT_DICE_PALETTE = [
   '#14b8a6',
   '#eab308'
 ] as const;
-
-// Sides we can safely expand into per-die groups. Anything else (fate dice,
-// exotic notation) falls back to a single-color roll so we never mis-parse.
-const EXPANDABLE_SIDES = new Set([4, 6, 8, 10, 12, 20, 100]);
-
-// Expand "4d6" / "1d20+3" into a flat list of die sides. Returns null when the
-// notation can't be expanded confidently, so the caller keeps the plain roll.
-function expandDiceNotation(notation: string): number[] | null {
-  const dice = parseNotationDice(notation);
-  return dice?.every((sides) => EXPANDABLE_SIDES.has(sides)) ? dice : null;
-}
 
 // Fisher-Yates shuffle. A deterministic comparator keeps Sonar happy while still
 // spreading colors so adjacent dice differ up to the palette length.
@@ -190,16 +179,15 @@ export const DiceScene = forwardRef<DiceSceneHandle, DiceSceneProps>(function Di
       }
 
       const { colorMode: mode, colorPalette: palette } = colorRef.current;
-      const dice = mode === 'random' || mode === 'random-any' ? expandDiceNotation(notation) : null;
-      if (dice) {
-        // One qty:1 group per die, each with its own color, so dice-box tints
-        // them independently within a single roll.
-        const colors = mode === 'random-any' ? pickAnyRandomColors(dice.length) : pickPerDieColors(dice.length, palette);
-        const groups = dice.map((sides, index) => ({ sides, qty: 1, themeColor: colors[index] }));
-        return throwDice(notation, (box) => box.roll(groups) as Promise<DiceSceneResult[]>);
-      }
+      const dice = canThrowOnSurface(notation) ? expandDiceNotation(notation) : null;
+      if (!dice) throw new Error(`The 3D dice cannot throw "${notation}".`);
 
-      return throwDice(notation, (box) => box.roll(notation) as Promise<DiceSceneResult[]>);
+      // Groups, never the text: dice-box's own parser drops every term after the first.
+      let colors: string[] = [];
+      if (mode === 'random-any') colors = pickAnyRandomColors(dice.length);
+      else if (mode === 'random') colors = pickPerDieColors(dice.length, palette);
+      const groups = dice.map((sides, index) => (colors[index] ? { sides, qty: 1, themeColor: colors[index] } : { sides, qty: 1 }));
+      return throwDice(notation, (box) => box.roll(groups) as Promise<DiceSceneResult[]>);
     }
   }), [ready]);
 

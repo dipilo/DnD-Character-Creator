@@ -1,5 +1,5 @@
 // Writes nothing: every control hands a patch back through `onChange`.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Dices } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,7 +10,6 @@ import {
   CONDITION_NAMES,
   MAX_DEATH_SAVES,
   MAX_EXHAUSTION,
-  applyDamage,
   applyDeathSaveRoll,
   applyHealing,
   concentrationSaveDc,
@@ -25,6 +24,7 @@ import {
 import { rollD20 } from '@/lib/d20Rolls';
 import { applyRollEffects, type ResolvedRollEffect } from '@/lib/rollEffects';
 import { rollOnScreen } from '@/store/diceTrayStore';
+import { shiftedDamagePatch, type ResolvedWildShape } from '@/lib/wildShape';
 import { cn } from '@/lib/utils';
 import type { Character } from '@/types/dnd';
 
@@ -35,6 +35,7 @@ interface SheetHitPointsPanelProps {
   constitutionSave: number;
   /** What the character's features do to that save, read from their own sentences. */
   rollEffects?: readonly ResolvedRollEffect[];
+  shift?: ResolvedWildShape;
   onChange?: (patch: Partial<Character>) => void;
 }
 
@@ -77,6 +78,7 @@ export function SheetHitPointsPanel({
   character,
   constitutionSave,
   rollEffects = [],
+  shift,
   onChange
 }: Readonly<SheetHitPointsPanelProps>) {
   const [amount, setAmount] = useState('');
@@ -87,11 +89,20 @@ export function SheetHitPointsPanel({
   const hp = character.hp;
   const deathSaves = getDeathSaves(character);
 
+  // The die takes seconds to settle, and the character can be healed or hit meanwhile.
+  const latestCharacter = useRef(character);
+  useEffect(() => {
+    latestCharacter.current = character;
+  }, [character]);
+  const [rollingDeathSave, setRollingDeathSave] = useState(false);
+
   /** The tray reports the natural die, which is what the 20-and-1 special cases key off. */
   const rollDeathSave = async () => {
+    setRollingDeathSave(true);
     const outcome = await rollOnScreen({ notation: '1d20', label: 'Death save', detail: 'DC 10' });
-    if (outcome.natural !== null) {
-      onChange?.(applyDeathSaveRoll(character, outcome.natural));
+    setRollingDeathSave(false);
+    if (outcome.natural !== null && isDying(latestCharacter.current)) {
+      onChange?.(applyDeathSaveRoll(latestCharacter.current, outcome.natural));
     }
   };
   const dying = isDying(character);
@@ -109,7 +120,7 @@ export function SheetHitPointsPanel({
 
   /** Damage asks for the save; dropping to 0 already ended it, so there is nothing left to ask. */
   const takeDamage = (damage: number) => {
-    const patch = applyDamage(character, damage);
+    const patch = shiftedDamagePatch(character, damage, shift);
     apply(patch);
     // The patch carries the key only when the blow dropped them to 0, which ends it outright.
     const stillConcentrating = Boolean(concentration) && !Object.hasOwn(patch, 'concentration');
@@ -229,6 +240,7 @@ export function SheetHitPointsPanel({
                   size="sm"
                   variant="outline"
                   className="min-h-11"
+                  disabled={!dying || rollingDeathSave}
                   onClick={() => void rollDeathSave()}
                 >
                   <Dices className="h-4 w-4" />

@@ -3,6 +3,7 @@
 // source, and a printing that states no table grants no forms rather than a guessed set.
 import { getRulesEdition, type RulesEdition } from '@/lib/builderRules';
 import type { DerivedAttack } from '@/lib/sheetMath';
+import { applyDamage, applyLongRest, type ResolvedClassResource } from '@/lib/sheetPlayState';
 import type { AbilityScores, Character, Feature, Monster, WildShapeState } from '@/types/dnd';
 
 /** One row of the Beast Shapes table, as the book prints it. */
@@ -328,6 +329,33 @@ export function revertFormPatch(character: Character, rules: WildShapeRules): Pa
     hp: { ...restoreHp, current: Math.max(0, restoreHp.current - carriedOver) },
     wildShape
   };
+}
+
+/** 2014 drops the form at 0 hit points and the body takes what is left of the blow. */
+export function shiftedDamagePatch(
+  character: Character,
+  amount: number,
+  shift: Pick<ResolvedWildShape, 'form' | 'rules'> | undefined
+): Partial<Character> {
+  const { current, temporary } = character.hp;
+  const excess = Math.max(0, Math.trunc(amount)) - temporary - current;
+  if (!shift?.form || !shift.rules.assumesBeastHitPoints || !character.wildShape?.restoreHp || excess < 0) {
+    return applyDamage(character, amount);
+  }
+
+  const reverted = revertFormPatch({ ...character, hp: { ...character.hp, current: 0 } }, shift.rules);
+  return { ...reverted, ...applyDamage({ ...character, ...reverted }, excess) };
+}
+
+/** No form lasts the night, and the rest heals the body rather than the beast. */
+export function shiftedLongRestPatch(
+  character: Character,
+  resources: ResolvedClassResource[],
+  shift: Pick<ResolvedWildShape, 'form' | 'rules'> | undefined
+): Partial<Character> {
+  if (!shift?.form) return applyLongRest(character, resources);
+  const reverted = revertFormPatch(character, shift.rules);
+  return { ...reverted, ...applyLongRest({ ...character, ...reverted }, resources) };
 }
 
 /** Both printings' opening sentence. The feature is found by what it says, never by its name. */

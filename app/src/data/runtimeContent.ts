@@ -8,7 +8,7 @@ import type { ImportedContentBucket } from '@/data/librarySources';
 import { resolveSourceId } from '@/data/librarySources';
 import type { ContentBucketKey } from '@/lib/canonicalContent';
 import { defaultLanguageOptions, getRulesEdition } from '@/lib/builderRules';
-import { sanitizeImportedText } from '@/lib/importedText';
+import { sanitizeImportedText as cleanImportedText } from '@/lib/importedText';
 import { fillSubclassSpellGrants } from '@/lib/subclassSpells';
 import { fallbackTraits } from '@/lib/speciesReprints';
 import { getCanonicalSpeciesKey, normalizeContentKey, resolveSpeciesById } from '@/lib/speciesLookup';
@@ -97,6 +97,27 @@ const memoizeRuntimeResolver = <T>(key: string, resolve: (id: string) => T | und
   }
 
   return resolved.get(id);
+};
+
+// Merging cleans one description several times over, and this was most of the library's build time.
+const getCleanedText = (): Map<string, string | undefined> => {
+  dropStaleRuntimeCache();
+  let cleaned = runtimeCache.get('cleaned-text') as Map<string, string | undefined> | undefined;
+  if (!cleaned) {
+    cleaned = new Map();
+    runtimeCache.set('cleaned-text', cleaned);
+  }
+  return cleaned;
+};
+
+const sanitizeImportedText = (value?: string): string | undefined => {
+  if (!value) return value;
+  const cleaned = getCleanedText();
+  const known = cleaned.get(value);
+  if (known !== undefined) return known;
+  const text = cleanImportedText(value);
+  cleaned.set(value, text);
+  return text;
 };
 
 const normalizeIdentifier = normalizeContentKey;
@@ -1532,14 +1553,15 @@ export const getRuntimeMonsterById = memoizeRuntimeIndex('monsters:index', getRu
 
 /** One memoized object, so a consumer's `useMemo` survives an unrelated re-render. */
 const getRuntimeLibrary = memoizeRuntime('library', () => ({
-  species: getRuntimeSpecies(),
-  classes: getRuntimeClasses(),
-  subclasses: getRuntimeSubclasses(),
-  backgrounds: getRuntimeBackgrounds(),
-  spells: getRuntimeSpells(),
-  feats: getRuntimeFeats(),
-  equipment: getRuntimeEquipment(),
-  monsters: getRuntimeMonsters()
+  // Getters, so a screen that reads classes does not wait for every monster to be built.
+  get species() { return getRuntimeSpecies(); },
+  get classes() { return getRuntimeClasses(); },
+  get subclasses() { return getRuntimeSubclasses(); },
+  get backgrounds() { return getRuntimeBackgrounds(); },
+  get spells() { return getRuntimeSpells(); },
+  get feats() { return getRuntimeFeats(); },
+  get equipment() { return getRuntimeEquipment(); },
+  get monsters() { return getRuntimeMonsters(); }
 }));
 
 export const useContentLibrary = () => {

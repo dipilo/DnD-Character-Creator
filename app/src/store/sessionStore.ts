@@ -37,6 +37,14 @@ interface SessionState {
 /** Module-level: the watcher reads it on every settled roll and must not re-subscribe. */
 let activeSessionId: number | null = null;
 let activeCharacterName: string | null = null;
+/** The last roll the server listed. This tab's own rolls skip past ones it has not seen. */
+let polledThrough = 0;
+
+/** By id, because a poll and a post can both hand back the same roll. */
+function mergeRolls(held: SessionRoll[], fresh: SessionRoll[]): SessionRoll[] {
+  const byId = new Map([...held, ...fresh].map((roll) => [roll.id, roll]));
+  return [...byId.values()].sort((left, right) => left.id - right.id);
+}
 
 const describeError = (error: unknown) =>
   error instanceof Error ? error.message : 'The session could not be loaded.';
@@ -57,6 +65,7 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
       const open = sessions.find((entry) => entry.is_open) ?? null;
       activeSessionId = open?.id ?? null;
       const rolls = open ? await listSessionRolls(open.id, 0) : [];
+      polledThrough = rolls.at(-1)?.id ?? 0;
       set({ session: open, history: sessions, canManage, rolls, loading: false });
     } catch (error) {
       activeSessionId = null;
@@ -71,6 +80,7 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
     try {
       const session = await startGameSession(campaignId, { name, groupId });
       activeSessionId = session.id;
+      polledThrough = 0;
       set({ session, history: [session, ...get().history], rolls: [] });
     } catch (error) {
       set({ error: describeError(error) });
@@ -96,11 +106,11 @@ export const useSessionStore = create<SessionState>()((set, get) => ({
   poll: async () => {
     const session = get().session;
     if (!session) return;
-    const held = get().rolls;
-    const after = held.length > 0 ? held[held.length - 1].id : 0;
     try {
-      const fresh = await listSessionRolls(session.id, after);
-      if (fresh.length > 0) set({ rolls: [...get().rolls, ...fresh] });
+      const fresh = await listSessionRolls(session.id, polledThrough);
+      if (fresh.length === 0 || get().session?.id !== session.id) return;
+      polledThrough = Math.max(polledThrough, fresh[fresh.length - 1].id);
+      set({ rolls: mergeRolls(get().rolls, fresh) });
     } catch (error) {
       // A failed poll is the next poll's problem: the feed is a view of a server fact, and
       // reporting every dropped request would bury the session in error text.
@@ -156,8 +166,8 @@ export function startSessionBroadcast(): void {
         // The poll would pick it up anyway; adding it now is what makes your own roll appear at
         // once rather than up to a poll interval later.
         const store = useSessionStore.getState();
-        if (store.session?.id !== sessionId || store.rolls.some((entry) => entry.id === roll.id)) return;
-        useSessionStore.setState({ rolls: [...store.rolls, roll] });
+        if (store.session?.id !== sessionId) return;
+        useSessionStore.setState({ rolls: mergeRolls(store.rolls, [roll]) });
       })
       .catch((error: unknown) => {
         console.warn('a roll could not be shared with the table', error instanceof Error ? error.message : error);

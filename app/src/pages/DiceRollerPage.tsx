@@ -13,7 +13,7 @@ import { DiceRollLog } from '@/components/dice/DiceRollLog';
 import { useDicePreferencesStore } from '@/store/dicePreferencesStore';
 import { MAX_LUCKY_BREAKS, isMaximum, recordRoll, rollInstantly, summarizeRoll, useDiceTrayStore } from '@/store/diceTrayStore';
 import { resolveActiveGameSystem, useGameSystemStore } from '@/store/gameSystemStore';
-import { parseDiceNotation } from '@/lib/diceNotation';
+import { canThrowOnSurface, parseDiceNotation } from '@/lib/diceNotation';
 import { isDiceRollCancelled } from '@/lib/diceOperation';
 
 const ghostButtonClass = 'border-white/20 bg-white/10 text-white hover:bg-white/20';
@@ -99,7 +99,7 @@ export function DiceRollerPage() {
       finish(outcome.results, nextNotation, live, outcome.luckyBreaks);
     };
 
-    if (!show3dDice) {
+    if (!show3dDice || !canThrowOnSurface(nextNotation)) {
       resolveInstantly(false);
       return;
     }

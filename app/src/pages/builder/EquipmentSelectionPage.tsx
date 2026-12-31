@@ -20,6 +20,8 @@ import { Search, Sword, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { canEquipSelection, getRulesEdition, resolveCharacterEquipment } from '@/lib/builderRules';
 import { dedupeByNamePreferringEdition } from '@/lib/contentSelection';
+import { priceInCopper } from '@/lib/sheetInventory';
+import { useGrowingList } from '@/hooks/useGrowingList';
 import {
   getEquipmentChoiceCount,
   getEquipmentChoiceFamily,
@@ -706,7 +708,7 @@ export function EquipmentSelectionPage() {
         return left.type.localeCompare(right.type) || left.name.localeCompare(right.name);
       }
       if (sortBy === 'cost-asc') {
-        return left.cost.amount - right.cost.amount || left.name.localeCompare(right.name);
+        return priceInCopper(left.cost) - priceInCopper(right.cost) || left.name.localeCompare(right.name);
       }
       if (sortBy === 'weight-asc') {
         return left.weight - right.weight || left.name.localeCompare(right.name);
@@ -719,6 +721,8 @@ export function EquipmentSelectionPage() {
 
     return nextEquipment;
   }, [equipment, searchQuery, selectedClassEdition, selectedSourceIds, sortBy, typeFilter]);
+
+  const { shown: shownEquipment, remaining, showMore } = useGrowingList(filteredEquipment);
 
   const selectedEquipmentCount = builderState.character?.equipment?.filter((entry) => !entry.equipmentId.includes('::')).length ?? 0;
   const resolvedEquipmentSelections = useMemo(() => {
@@ -1107,7 +1111,7 @@ export function EquipmentSelectionPage() {
 
       <ScrollArea className="h-[32rem] rounded-lg border">
         <div className="grid gap-4 p-4 md:grid-cols-2 xl:grid-cols-3">
-          {filteredEquipment.map((entry) => {
+          {shownEquipment.map((entry) => {
             const selected = isSelected(entry.id);
 
             return (
@@ -1155,6 +1159,13 @@ export function EquipmentSelectionPage() {
             );
           })}
         </div>
+        {remaining > 0 ? (
+          <div className="px-4 pb-4">
+            <Button type="button" variant="outline" className="min-h-11 w-full" onClick={showMore}>
+              Show more ({remaining} left)
+            </Button>
+          </div>
+        ) : null}
       </ScrollArea>
 
       {filteredEquipment.length === 0 && (

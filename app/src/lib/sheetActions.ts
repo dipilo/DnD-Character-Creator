@@ -13,6 +13,7 @@ import {
   deriveSpellDice,
   type SpellAttackOrSave
 } from '@/lib/spellFacets';
+import { normalizeDiceNotation } from '@/lib/diceNotation';
 import { ABILITY_ABBREVIATIONS, type DerivedAttack, type DerivedSpellcastingStats } from '@/lib/sheetDerivations';
 import type { ResolvedClassResource } from '@/lib/sheetPlayState';
 import type { CombatAction, Feature, Spell } from '@/types/dnd';
@@ -100,10 +101,6 @@ export interface SheetActionEntry {
 const attackRange = (attack: DerivedAttack) =>
   attack.range ?? (attack.kind.startsWith('Melee') ? 'Melee' : undefined);
 
-/** An Unarmed Strike's damage is a flat number; offering it as a throw rolled 0 and reported it. */
-const NAMES_A_DIE = /\bd\d+\b/i;
-const rollable = (damage: string) => (NAMES_A_DIE.test(damage) ? damage : undefined);
-
 function weaponRows(attacks: readonly DerivedAttack[]): SheetActionEntry[] {
   return attacks.map((attack) => ({
     id: `weapon-${attack.name}`,
@@ -116,13 +113,13 @@ function weaponRows(attacks: readonly DerivedAttack[]): SheetActionEntry[] {
     range: attackRange(attack),
     attackBonus: attack.attackBonus,
     damages: [
-      { notation: rollable(attack.damage), label: attack.damage },
+      { notation: normalizeDiceNotation(attack.damage), label: attack.damage },
       ...(attack.versatileDamage
-        ? [{ notation: rollable(attack.versatileDamage), label: `${attack.versatileDamage} (two-handed)` }]
+        ? [{ notation: normalizeDiceNotation(attack.versatileDamage), label: `${attack.versatileDamage} (two-handed)` }]
         : []),
       // On the feature's own terms, so a player can see which line a trait lets them use.
       ...(attack.alternateDamages ?? []).map((entry) => ({
-        notation: entry.notation ? rollable(entry.notation) : undefined,
+        notation: entry.notation ? normalizeDiceNotation(entry.notation) : undefined,
         label: `${entry.damage} (${entry.source})`
       }))
     ],

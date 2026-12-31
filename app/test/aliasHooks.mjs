@@ -26,3 +26,12 @@ export async function resolve(specifier, context, nextResolve) {
   }
   return nextResolve(specifier, context);
 }
+
+/** Vite supplies `import.meta.env`; a module reading it at the top level needs one here too. */
+export async function load(url, context, nextLoad) {
+  const loaded = await nextLoad(url, context);
+  if (!url.includes('/app/src/') || !loaded.source) return loaded;
+  const source = loaded.source.toString();
+  if (!source.includes('import.meta.env')) return loaded;
+  return { ...loaded, source: `import.meta.env ??= {};${source}` };
+}

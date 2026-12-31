@@ -20,7 +20,8 @@ export interface DiceRollResult {
 }
 
 const MAX_DICE = 100;
-const termPattern = /([+-]?)\s*(?:(\d*)\s*[dD]\s*(\d+|%)|(\d+))/g;
+// Books print a real minus or an en dash, so "1d4−1" read as 1d4+1 without them.
+const termPattern = /([+\-−–]?)\s*(?:(\d*)\s*[dD]\s*(\d+|%)|(\d+))/g;
 
 /** Returns null when the notation names no dice or asks for more than the surface can render. */
 export function parseDiceNotation(notation: string): ParsedDiceNotation | null {
@@ -30,7 +31,7 @@ export function parseDiceNotation(notation: string): ParsedDiceNotation | null {
 
   for (const match of notation.matchAll(termPattern)) {
     const [, sign, qtyText, sidesText, flatText] = match;
-    const negative = sign === '-';
+    const negative = sign !== '' && sign !== '+';
 
     if (flatText !== undefined) {
       modifier += negative ? -Number.parseInt(flatText, 10) : Number.parseInt(flatText, 10);
@@ -51,6 +52,22 @@ export function parseDiceNotation(notation: string): ParsedDiceNotation | null {
   }
 
   return groups.length > 0 ? { groups, modifier } : null;
+}
+
+/** "2d6+5 + 1d12 slashing" as "2d6+1d12+5": what a click throws, without the words around it. */
+export function normalizeDiceNotation(text: string): string | undefined {
+  const parsed = parseDiceNotation(text);
+  if (!parsed) return undefined;
+  const dice = parsed.groups.map(({ qty, sides }) => `${qty}d${sides}`).join('+');
+  if (parsed.modifier === 0) return dice;
+  return parsed.modifier > 0 ? `${dice}+${parsed.modifier}` : `${dice}${parsed.modifier}`;
+}
+
+// dice-box has no model for a d3, and a throw asking for one never settles.
+const SURFACE_SIDES = new Set([4, 6, 8, 10, 12, 20, 100]);
+
+export function canThrowOnSurface(notation: string): boolean {
+  return expandDiceNotation(notation)?.every((sides) => SURFACE_SIDES.has(sides)) ?? false;
 }
 
 /** Every die the notation asks for, flattened to a list of side counts. */

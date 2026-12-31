@@ -232,3 +232,30 @@ test('reverting under 2024 drops the form and leaves the hit points alone', () =
   assert.equal(patch.hp, undefined);
   assert.equal(patch.wildShape.activeFormId, undefined);
 });
+
+const { shiftedDamagePatch, shiftedLongRestPatch } = await import('@/lib/wildShape');
+
+const inWolf = (current, overrides = {}) => druid({
+  hp: { current, maximum: 11, temporary: 0 },
+  wildShape: { activeFormId: 'wolf', restoreHp: { current: 30, maximum: 38, temporary: 0 } },
+  ...overrides
+});
+const wolfUnder = (feature) => ({ form: beast('Wolf', '1/4', '40 ft.'), rules: readWildShapeRules(feature) });
+
+test('a blow past the 2014 form reverts it and carries the rest, concentration included', () => {
+  const patch = shiftedDamagePatch(inWolf(4, { concentration: { spellId: 'x' } }), 10, wolfUnder(WILD_SHAPE_2014));
+  assert.equal(patch.wildShape.activeFormId, undefined);
+  assert.deepEqual(patch.hp, { current: 24, maximum: 38, temporary: 0 });
+  assert.equal(Object.hasOwn(patch, 'concentration'), false);
+});
+
+test('a blow the form survives leaves it on', () => {
+  const patch = shiftedDamagePatch(inWolf(11), 3, wolfUnder(WILD_SHAPE_2014));
+  assert.deepEqual(patch, { hp: { current: 8, maximum: 11, temporary: 0 } });
+});
+
+test('a long rest ends the form and heals the body', () => {
+  const patch = shiftedLongRestPatch(inWolf(4), [], wolfUnder(WILD_SHAPE_2014));
+  assert.deepEqual(patch.hp, { current: 38, maximum: 38, temporary: 0 });
+  assert.equal(patch.wildShape.activeFormId, undefined);
+});

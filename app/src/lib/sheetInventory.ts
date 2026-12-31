@@ -49,6 +49,9 @@ export function countCoins(character: Pick<Character, 'currency'>): number {
 /** Total coins carried, converted to copper — what a purse is worth read as one number. */
 const COPPER_VALUE: Record<CoinUnit, number> = { cp: 1, sp: 10, ep: 50, gp: 100, pp: 1000 };
 
+/** A price in copper, so 5 sp and 2 gp compare as money rather than as 5 and 2. */
+export const priceInCopper = (cost: { amount: number; unit: CoinUnit }) => cost.amount * (COPPER_VALUE[cost.unit] ?? 1);
+
 /** The purse in gold pieces, which is the unit both books price things in. */
 export function purseInGold(character: Pick<Character, 'currency'>): number {
   const copper = COIN_UNITS.reduce((total, unit) => total + getCoins(character, unit) * COPPER_VALUE[unit], 0);

@@ -44,7 +44,7 @@ import { deriveEncumbrance } from '@/lib/sheetInventory';
 import { creditStartingCoins, withoutCoinLines } from '@/lib/startingCoins';
 import { countedSpellPicks, isGrantedSpell, isSameSpell, resolveFeatOptionChoicePool, resolveFeatSpellEntries, resolveSubclassSpellEntries } from '@/lib/featGrants';
 import { getPendingSubclassSpellLists } from '@/lib/subclassSpells';
-import { applyLongRest, applyShortRest, resolveClassResources } from '@/lib/sheetPlayState';
+import { applyShortRest, resolveClassResources } from '@/lib/sheetPlayState';
 import { primaryCastingStat } from '@/lib/spellCasting';
 import { SheetActionsPanel } from '@/components/character/SheetActionsPanel';
 import { SheetDefencesCard } from '@/components/character/SheetCombatPanel';
@@ -62,7 +62,7 @@ import { deriveAdvancementTasks } from '@/lib/characterAdvancement';
 import { getChosenFeatureOptions } from '@/lib/featureOptions';
 import { SheetSpellcastingCard, SheetVitalsPanel } from '@/components/character/SheetVitalsPanel';
 import { SheetWildShapePanel } from '@/components/character/SheetWildShapePanel';
-import { formAttacks, formWalkingSpeed, resolveWildShape, shiftedAbilityScores } from '@/lib/wildShape';
+import { formAttacks, formWalkingSpeed, resolveWildShape, shiftedAbilityScores, shiftedLongRestPatch } from '@/lib/wildShape';
 import {
   ArmorClassCard,
   ProficiencyBonusCard,
@@ -617,7 +617,7 @@ export function CharacterSheetView({
                 type="button"
                 size="sm"
                 className="min-h-11"
-                onClick={() => onChange(applyLongRest(character, classResources))}
+                onClick={() => onChange(shiftedLongRestPatch(characterWithResolvedHp, classResources, shift))}
               >
                 Long Rest
               </Button>
@@ -645,6 +645,7 @@ export function CharacterSheetView({
             proficiencyBonus={proficiencyBonus}
             totalLevel={totalLevel}
             vitals={vitals}
+            shift={shift}
             railIsColumn={railIsColumn}
             onChange={onChange}
           />
